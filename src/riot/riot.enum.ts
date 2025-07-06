@@ -1,0 +1,79 @@
+export enum ERiotRegion {
+  ASIA = 'asia',
+  AMERICA = 'americas',
+  EUROPE = 'europe',
+}
+export enum ERiotPlatform {
+  /** 브라질 */
+  BR1 = 'br1',
+  /** 유럽 북동부 */
+  EUN1 = 'eun1',
+  /** 유럽 서부 */
+  EUW1 = 'euw1',
+  /** 일본 */
+  JP1 = 'jp1',
+  /** 한국 */
+  KR = 'kr',
+  /** 라틴 아메리카 북부 */
+  LA1 = 'la1',
+  /** 라틴 아메리카 남부 */
+  LA2 = 'la2',
+  /** 북미 */
+  NA1 = 'na1',
+  /** 오세아니아 */
+  OC1 = 'oc1',
+  /** 터키 */
+  TR1 = 'tr1',
+  /** 러시아 */
+  RU = 'ru',
+  /** 필리핀 */
+  PH2 = 'ph2',
+  /** 싱가포르 */
+  SG2 = 'sg2',
+  /** 태국 */
+  TH2 = 'th2',
+  /** 타이완 */
+  TW2 = 'tw2',
+  /** 베트남 */
+  VN2 = 'vn2',
+}
+
+/** 티어 종류 */
+export enum ERiotTier {
+  IRON = 'IRON',
+  BRONZE = 'BRONZE',
+  SILVER = 'SILVER',
+  GOLD = 'GOLD',
+  PLATINUM = 'PLATINUM',
+  DIAMOND = 'DIAMOND',
+  MASTER = 'MASTER',
+  GRANDMASTER = 'GRANDMASTER',
+  CHALLENGER = 'CHALLENGER',
+}
+
+/** 초고속모드 티어 종류 */
+export enum ERiotRankingTierTurbo {
+  ORANGE = 'ORANGE',
+  PURPLE = 'PURPLE',
+  BLUE = 'BLUE',
+  GREEN = 'GREEN',
+  GRAY = 'GRAY',
+}
+
+/** 초고속모드 큐 종류 */
+export enum ERiotQueue {
+  /** 랭겜 */
+  TFT = 'RANKED_TFT',
+  /** 더블 업 (실험실) */
+  DOUBLE = 'RANKED_TFT_DOUBLE_UP',
+  /** 초고속 모드 */
+  TURBO = 'RANKED_TFT_TURBO',
+}
+
+/** 랭크 디비전 종류. 예: 실버1 티어의 1. */
+export enum ERiotLeagueDivision {
+  ONE = 'I',
+  TWO = 'II',
+  THREE = 'III',
+  FOUR = 'IV',
+}
