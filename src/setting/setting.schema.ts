@@ -1,0 +1,24 @@
+import { Prop, SchemaFactory, Schema } from '@nestjs/mongoose';
+import { HydratedDocument } from 'mongoose';
+
+export type SettingDocument = HydratedDocument<Setting>;
+
+@Schema()
+export class Setting {
+  @Prop({ type: Number })
+  id: number;
+
+  @Prop({ type: Date })
+  // 버전 적용 시간
+  tftVersionUpdatedAt: Date;
+
+  @Prop()
+  // 현재 적용된 tft 버전
+  currentTftVersion: string;
+
+  @Prop()
+  // 최신 tft 버전
+  latestTftVersion: string;
+}
+
+export const SettingSchema = SchemaFactory.createForClass(Setting);
