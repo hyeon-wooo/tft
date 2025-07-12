@@ -20,6 +20,7 @@ import { RiotMatchDTO } from './dtos/riot.match.dto';
 import { RiotSummonerDTO } from './dtos/riot.summoner.dto';
 import {
   RiotDdragonChampDTO,
+  RiotDdragonItemDTO,
   RiotDdragonTacticianDTO,
   RiotDdragonTraitDTO,
 } from './dtos/riot.ddragon.dto';
@@ -146,6 +147,18 @@ export class RiotService {
       type: string;
       version: string;
       data: Record<string, RiotDdragonChampDTO>;
+    }>(url);
+    if (!res.success) return null;
+
+    return Object.values(res.data.data);
+  }
+
+  async getItemFromDdragon(version: string) {
+    const url = `${this.baseUrl.ddragon}/cdn/${version}/data/ko_KR/tft-item.json`;
+    const res = await this.riotClientService.send<{
+      type: string;
+      version: string;
+      data: Record<string, RiotDdragonItemDTO>;
     }>(url);
     if (!res.success) return null;
 

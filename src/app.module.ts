@@ -9,6 +9,7 @@ import { TacticianModule } from './tactician/tactician.module';
 import { BatchModule } from './batch/batch.module';
 import { TraitModule } from './trait/trait.module';
 import { ChampModule } from './champ/champ.module';
+import { ItemModule } from './item/item.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { ChampModule } from './champ/champ.module';
     BatchModule,
     TraitModule,
     ChampModule,
+    ItemModule,
   ],
   controllers: [AppController],
   providers: [AppService],

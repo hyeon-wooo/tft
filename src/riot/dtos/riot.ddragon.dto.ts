@@ -41,3 +41,17 @@ export class RiotDdragonChampDTO {
     h: number;
   };
 }
+
+export class RiotDdragonItemDTO {
+  id: string;
+  name: string;
+  image: {
+    full: string;
+    sprite: string;
+    group: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+  };
+}

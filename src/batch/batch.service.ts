@@ -1,6 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Timeout } from '@nestjs/schedule';
 import { ChampService } from 'src/champ/champ.service';
+import { EItemKind } from 'src/item/item.enum';
+import { ItemService } from 'src/item/item.service';
 import { RiotService } from 'src/riot/riot.service';
 import { SettingService } from 'src/setting/setting.service';
 import { TacticianService } from 'src/tactician/tactician.service';
@@ -16,6 +18,7 @@ export class BatchService {
     private readonly traitService: TraitService,
     private readonly settingService: SettingService,
     private readonly champService: ChampService,
+    private readonly itemService: ItemService,
   ) {}
 
   // tft 버전 세팅
@@ -148,5 +151,47 @@ export class BatchService {
     await this.champService.upsertChamps(champs);
 
     this.logger.verbose(`[Champ] ${ver} champ 세팅 완료`);
+  }
+
+  // DB에 item 세팅
+  @Timeout(3000)
+  async updateItem() {
+    const setting = await this.settingService.getSetting();
+    if (!setting) return;
+
+    const ver = setting.currentTftVersion;
+    const season = 14;
+
+    const isExist = await this.itemService.checkItem(season);
+    if (isExist) {
+      this.logger.verbose(
+        `[Item] ${season}시즌 아이템 이미 세팅되어 있으므로 작업 중단`,
+      );
+      return;
+    }
+
+    const itemList = await this.riotService.getItemFromDdragon(ver);
+    if (!itemList) return;
+
+    const ts = Date.now();
+    const items = itemList.map((c) => {
+      const seasonFromId = Number(c.id.split('_')[0].replace('TFT', ''));
+      let kind: EItemKind = EItemKind.UNKNOWN;
+      if (c.name.endsWith('상징')) kind = EItemKind.SYMBOL;
+
+      return {
+        _id: c.id,
+        kind,
+        name: c.name,
+        nameKo: c.name,
+        originalImgPath: c.image.full,
+        season: isNaN(seasonFromId) ? 0 : seasonFromId,
+        ts,
+      };
+    });
+
+    await this.itemService.upsertItems(items);
+
+    this.logger.verbose(`[Item] ${ver} item 세팅 완료`);
   }
 }
