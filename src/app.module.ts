@@ -8,6 +8,7 @@ import { SettingModule } from './setting/setting.module';
 import { TacticianModule } from './tactician/tactician.module';
 import { BatchModule } from './batch/batch.module';
 import { TraitModule } from './trait/trait.module';
+import { ChampModule } from './champ/champ.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { TraitModule } from './trait/trait.module';
     TacticianModule,
     BatchModule,
     TraitModule,
+    ChampModule,
   ],
   controllers: [AppController],
   providers: [AppService],

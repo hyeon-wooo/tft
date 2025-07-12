@@ -5,6 +5,7 @@ import { TacticianModule } from 'src/tactician/tactician.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { SettingModule } from 'src/setting/setting.module';
 import { TraitModule } from 'src/trait/trait.module';
+import { ChampModule } from 'src/champ/champ.module';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { TraitModule } from 'src/trait/trait.module';
     TraitModule,
     SettingModule,
     RiotModule,
+    ChampModule,
   ],
   providers: [BatchService],
 })

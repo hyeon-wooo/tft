@@ -26,3 +26,18 @@ export class RiotDdragonTraitDTO {
     h: number;
   };
 }
+
+export class RiotDdragonChampDTO {
+  id: string;
+  name: string;
+  tier: number;
+  image: {
+    full: string;
+    sprite: string;
+    group: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+  };
+}

@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Timeout } from '@nestjs/schedule';
+import { ChampService } from 'src/champ/champ.service';
 import { RiotService } from 'src/riot/riot.service';
 import { SettingService } from 'src/setting/setting.service';
 import { TacticianService } from 'src/tactician/tactician.service';
@@ -14,6 +15,7 @@ export class BatchService {
     private readonly tacticianService: TacticianService,
     private readonly traitService: TraitService,
     private readonly settingService: SettingService,
+    private readonly champService: ChampService,
   ) {}
 
   // tft 버전 세팅
@@ -99,5 +101,52 @@ export class BatchService {
     await this.traitService.upsertTraits(traits);
 
     this.logger.verbose(`[Trait] ${ver} trait 세팅 완료`);
+  }
+
+  // DB에 champion 세팅
+  @Timeout(3000)
+  async updateChamp() {
+    const setting = await this.settingService.getSetting();
+    if (!setting) return;
+
+    const ver = setting.currentTftVersion;
+    const season = 14;
+
+    const isExist = await this.champService.checkChamp(season);
+    if (isExist) {
+      this.logger.verbose(
+        `[Champ] ${season}시즌 챔피언 이미 세팅되어 있으므로 작업 중단`,
+      );
+      return;
+    }
+
+    const champList = await this.riotService.getChampFromDdragon(ver);
+    if (!champList) return;
+
+    const ts = Date.now();
+    const notRealChampFilters = ['NPC', 'Summon'];
+    const champs = champList.map((c) => {
+      const seasonFromId = Number(c.id.split('_')[0].replace('TFT', ''));
+      const isRealChamp = !!notRealChampFilters.find((f) => c.id.includes(f))
+        ? false
+        : isNaN(seasonFromId)
+          ? false
+          : true;
+      return {
+        _id: c.id,
+        ver,
+        name: c.name,
+        nameKo: c.name,
+        tier: c.tier,
+        originalImgPath: c.image.full,
+        season: isNaN(seasonFromId) ? 0 : seasonFromId,
+        isRealChamp,
+        ts,
+      };
+    });
+
+    await this.champService.upsertChamps(champs);
+
+    this.logger.verbose(`[Champ] ${ver} champ 세팅 완료`);
   }
 }
