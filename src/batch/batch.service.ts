@@ -3,6 +3,7 @@ import { Timeout } from '@nestjs/schedule';
 import { RiotService } from 'src/riot/riot.service';
 import { SettingService } from 'src/setting/setting.service';
 import { TacticianService } from 'src/tactician/tactician.service';
+import { TraitService } from 'src/trait/trait.service';
 
 @Injectable()
 export class BatchService {
@@ -11,6 +12,7 @@ export class BatchService {
   constructor(
     private readonly riotService: RiotService,
     private readonly tacticianService: TacticianService,
+    private readonly traitService: TraitService,
     private readonly settingService: SettingService,
   ) {}
 
@@ -40,7 +42,12 @@ export class BatchService {
     const ver = setting.currentTftVersion;
 
     const isExist = await this.tacticianService.checkTactician(ver);
-    if (isExist) return;
+    if (isExist) {
+      this.logger.verbose(
+        `[Tactician] ${ver} tactician 이미 세팅되어 있으므로 작업 중단`,
+      );
+      return;
+    }
 
     const tacticianList = await this.riotService.getTacticianFromDdragon(ver);
     if (!tacticianList) return;
@@ -58,5 +65,39 @@ export class BatchService {
     await this.tacticianService.upsertTacticians(tacticians);
 
     this.logger.verbose(`[Tactician] ${ver} tactician 세팅 완료`);
+  }
+
+  // DB에 trait 세팅
+  @Timeout(3000)
+  async updateTrait() {
+    const setting = await this.settingService.getSetting();
+    if (!setting) return;
+
+    const ver = setting.currentTftVersion;
+
+    const isExist = await this.traitService.checkTrait(ver);
+    if (isExist) {
+      this.logger.verbose(
+        `[Trait] ${ver} trait 이미 세팅되어 있으므로 작업 중단`,
+      );
+      return;
+    }
+
+    const traitList = await this.riotService.getTraitFromDdragon(ver);
+    if (!traitList) return;
+
+    const ts = Date.now();
+    const traits = traitList.map((t) => ({
+      _id: t.id,
+      ver,
+      name: t.name,
+      nameKo: t.name,
+      imgPath: t.image.full,
+      ts,
+    }));
+
+    await this.traitService.upsertTraits(traits);
+
+    this.logger.verbose(`[Trait] ${ver} trait 세팅 완료`);
   }
 }

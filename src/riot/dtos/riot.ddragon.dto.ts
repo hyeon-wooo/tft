@@ -12,3 +12,17 @@ export class RiotDdragonTacticianDTO {
     h: number;
   };
 }
+
+export class RiotDdragonTraitDTO {
+  id: string;
+  name: string;
+  image: {
+    full: string;
+    sprite: string;
+    group: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+  };
+}

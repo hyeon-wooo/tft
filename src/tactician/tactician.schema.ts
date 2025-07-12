@@ -21,7 +21,7 @@ export class Tactician {
   // 이미지 경로 (ddragon baseurl과 합쳐서 사용)
   imgPath: string;
 
-  @Prop()
+  @Prop({ index: true })
   // tft 버전 (ddragon에서 tactician 불러올 때 사용한 버전)
   ver: string;
 

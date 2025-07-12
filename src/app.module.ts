@@ -7,6 +7,7 @@ import { RiotModule } from './riot/riot.module';
 import { SettingModule } from './setting/setting.module';
 import { TacticianModule } from './tactician/tactician.module';
 import { BatchModule } from './batch/batch.module';
+import { TraitModule } from './trait/trait.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { BatchModule } from './batch/batch.module';
     SettingModule,
     TacticianModule,
     BatchModule,
+    TraitModule,
   ],
   controllers: [AppController],
   providers: [AppService],

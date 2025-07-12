@@ -18,7 +18,10 @@ import { RiotClientService } from './riot-client.service';
 import { SettingService } from 'src/setting/setting.service';
 import { RiotMatchDTO } from './dtos/riot.match.dto';
 import { RiotSummonerDTO } from './dtos/riot.summoner.dto';
-import { RiotDdragonTacticianDTO } from './dtos/riot.ddragon.dto';
+import {
+  RiotDdragonTacticianDTO,
+  RiotDdragonTraitDTO,
+} from './dtos/riot.ddragon.dto';
 
 @Injectable()
 export class RiotService {
@@ -96,12 +99,40 @@ export class RiotService {
     return `${this.baseUrl.ddragon}/cdn/${version}/img/profileicon/${iconNumber}.png`;
   }
 
+  /** 특성 아이콘 URL 조회
+   * @param imgPath 특성 이미지 경로 (db.traits.imgPath)
+   * @param version TFT 버전
+   * @returns 특성 아이콘 URL
+   */
+  getTraitIconUrl(imgPath: string, version: string = this.currentTftVersion) {
+    return `${this.baseUrl.ddragon}/cdn/${version}/img/tft-trait/${imgPath}`;
+  }
+
+  getTacticianIconUrl(
+    imgPath: string,
+    version: string = this.currentTftVersion,
+  ) {
+    return `${this.baseUrl.ddragon}/cdn/${version}/img/tft-tactician/${imgPath}`;
+  }
+
   async getTacticianFromDdragon(version: string) {
     const url = `${this.baseUrl.ddragon}/cdn/${version}/data/ko_KR/tft-tactician.json`;
     const res = await this.riotClientService.send<{
       type: string;
       version: string;
       data: Record<string, RiotDdragonTacticianDTO>;
+    }>(url);
+    if (!res.success) return null;
+
+    return Object.values(res.data.data);
+  }
+
+  async getTraitFromDdragon(version: string) {
+    const url = `${this.baseUrl.ddragon}/cdn/${version}/data/ko_KR/tft-trait.json`;
+    const res = await this.riotClientService.send<{
+      type: string;
+      version: string;
+      data: Record<string, RiotDdragonTraitDTO>;
     }>(url);
     if (!res.success) return null;
 
