@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import axios, { AxiosError, AxiosInstance } from 'axios';
-import { ERiotPlatform, ERiotRegion } from './riot.enum';
-import { RiotSummonerDTO } from './riot.dto';
+import { ERiotPlatform, ERiotQueueType, ERiotRegion } from './riot.enum';
+import { RiotLeagueEntryDTO } from './dtos/riot.league.dto';
+import { RiotClientService } from './riot-client.service';
+import { SettingService } from 'src/setting/setting.service';
+import { RiotMatchDTO } from './dtos/riot.match.dto';
+import { RiotSummonerDTO } from './dtos/riot.summoner.dto';
 
 @Injectable()
 export class RiotService {
-  private readonly apiKey: string;
-  private readonly api: AxiosInstance;
-  private baseUrl: Record<string, string>; // common, region들, country들
+  private baseUrl: Record<string, string>; // common, region들, platform들
 
   private readonly prefix: {
     league: string;
@@ -16,19 +16,19 @@ export class RiotService {
     summoner: string;
   };
 
-  constructor(private readonly configService: ConfigService) {
-    this.apiKey = this.configService.get('RIOT_API_KEY')!;
-    this.api = axios.create({
-      headers: {
-        'X-Riot-Token': this.apiKey,
-      },
-    });
+  private currentTftVersion: string;
+
+  constructor(
+    private readonly riotClientService: RiotClientService,
+    private readonly settingService: SettingService,
+  ) {
     this.baseUrl = {
       common: 'https://api.riotgames.com',
 
       [ERiotRegion.ASIA]: 'https://asia.api.riotgames.com',
       [ERiotRegion.AMERICA]: 'https://americas.api.riotgames.com',
       [ERiotRegion.EUROPE]: 'https://europe.api.riotgames.com',
+
       [ERiotPlatform.BR1]: 'https://br.api.riotgames.com',
       [ERiotPlatform.EUN1]: 'https://eun1.api.riotgames.com',
       [ERiotPlatform.EUW1]: 'https://euw1.api.riotgames.com',
@@ -51,41 +51,30 @@ export class RiotService {
       match: '/tft/match/v1',
       summoner: '/tft/summoner/v1',
     };
+
+    this.settingService.getCurrentTftVersion().then((res) => {
+      this.currentTftVersion = res;
+    });
   }
 
-  /** riot api 통신하는 직접적인 메서드. 예외처리 포함됨. */
-  private async send<T = any>(
-    url: string,
-  ): Promise<
-    { success: true; data: T } | { success: false; status: number; msg: string }
-  > {
-    try {
-      const res = await this.api.get(url);
-      return {
-        success: true,
-        data: res.data,
-      };
-    } catch (e) {
-      const err = e as unknown as AxiosError;
-      if (err.response?.data) {
-        const data = err.response?.data as {
-          status: {
-            status_code: number;
-            message: string;
-          };
-        };
-        return {
-          success: false,
-          status: data.status.status_code ?? 0,
-          msg: data.status.message ?? '',
-        };
-      }
-      return {
-        success: false,
-        status: err.response?.status ?? 0,
-        msg: err.response?.statusText ?? 'unknown error',
-      };
-    }
+  async getLatestTftVersion(): Promise<string | null> {
+    const url = `https://ddragon.leagueoflegends.com/api/versions.json`;
+    const res = await this.riotClientService.send(url);
+    if (!res.success) return null;
+
+    return res.data[0];
+  }
+
+  /** 프로필 아이콘 조회
+   * @param iconNumber 프로필 아이콘 번호
+   * @param version TFT 버전
+   * @returns 프로필 아이콘 URL
+   */
+  getProfileIconUrl(
+    iconNumber: number,
+    version: string = this.currentTftVersion,
+  ) {
+    return `https://ddragon.leagueoflegends.com/cdn/${version}/img/profileicon/${iconNumber}.png`;
   }
 
   /** puuid 조회
@@ -99,20 +88,77 @@ export class RiotService {
     region: ERiotRegion = ERiotRegion.ASIA,
   ): Promise<string | null> {
     const url = `${this.baseUrl[region]}/riot/account/v1/accounts/by-riot-id/${name}/${tag}`;
-    const res = await this.send(url);
-    console.log('res: ', res);
-    if (!res.success) {
-      return null;
-    }
+    const res = await this.riotClientService.send(url);
+    if (!res.success) return null;
+
     return res.data.puuid; // NOTE: 암호화된 채로 넘어옴. 굳이 복호화하 필요 없이 그대로 쓰면 될듯.
   }
 
-  async getSummoner(puuid: string, platform: ERiotPlatform = ERiotPlatform.KR) {
+  /** 소환사 정보 조회
+   * @param puuid 암호화된 puuid
+   * @param platform 플랫폼 (ERiotPlatform)
+   */
+  async getSummoner(
+    puuid: string,
+    platform: ERiotPlatform = ERiotPlatform.KR,
+  ): Promise<RiotSummonerDTO | null> {
     const url = `${this.baseUrl[platform]}${this.prefix.summoner}/summoners/by-puuid/${puuid}`;
-    const res = await this.send<RiotSummonerDTO>(url);
-    if (!res.success) {
-      return null;
-    }
+    const res = await this.riotClientService.send<RiotSummonerDTO>(url);
+    if (!res.success) return null;
+
+    return res.data;
+  }
+
+  /**
+   * 특정 유저의 현재 랭겜성적 조회
+   */
+  async getLeagueEntryByPuuid(
+    puuid: string,
+    platform: ERiotPlatform = ERiotPlatform.KR,
+  ): Promise<RiotLeagueEntryDTO | null> {
+    const url = `${this.baseUrl[platform]}${this.prefix.league}/by-puuid/${puuid}`;
+    const res = await this.riotClientService.send<RiotLeagueEntryDTO[]>(url);
+    if (!res.success) return null;
+
+    const rankedTft = res.data.find(
+      (item) => item.queueType === ERiotQueueType.TFT,
+    );
+
+    return rankedTft ?? null;
+  }
+
+  /** 특정 유저의 매치 ID목록 조회
+   * @param puuid 암호화된 puuid
+   * @param region 지역 (ERiotRegion)
+   * @param pagination 페이지네이션 옵션
+   * @returns 매치 ID목록
+   */
+  async getMatchIdsByPuuid(
+    puuid: string,
+    region: ERiotRegion = ERiotRegion.ASIA,
+    pagination?: {
+      start: number;
+      count: number;
+    },
+  ): Promise<string[] | null> {
+    const start = pagination?.start ?? 0;
+    const count = pagination?.count ?? 20;
+    const url = `${this.baseUrl[region]}${this.prefix.match}/matches/by-puuid/${puuid}/ids?start=${start}&count=${count}`;
+    const res = await this.riotClientService.send<string[]>(url);
+    if (!res.success) return null;
+
+    return res.data;
+  }
+
+  /** 매치 상세 조회 */
+  async getMatchById(
+    matchId: string,
+    region: ERiotRegion = ERiotRegion.ASIA,
+  ): Promise<RiotMatchDTO | null> {
+    const url = `${this.baseUrl[region]}${this.prefix.match}/matches/${matchId}`;
+    const res = await this.riotClientService.send<RiotMatchDTO>(url);
+    if (!res.success) return null;
+
     return res.data;
   }
 }

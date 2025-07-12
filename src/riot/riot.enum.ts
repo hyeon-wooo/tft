@@ -60,14 +60,27 @@ export enum ERiotRankingTierTurbo {
   GRAY = 'GRAY',
 }
 
-/** 초고속모드 큐 종류 */
-export enum ERiotQueue {
+/** 게임모드 종류 */
+export enum ERiotQueueType {
+  /** 일겜 */
+  NORMAL = 'NORMAL_TFT',
   /** 랭겜 */
   TFT = 'RANKED_TFT',
   /** 더블 업 (실험실) */
   DOUBLE = 'RANKED_TFT_DOUBLE_UP',
   /** 초고속 모드 */
   TURBO = 'RANKED_TFT_TURBO',
+}
+/** 게임모드별 고유ID */
+export enum ERiotQueueId {
+  /** 일겜 */
+  NORMAL = 1090,
+  /** 랭겜 */
+  TFT = 1100,
+  /** 더블 업 (실험실) */
+  DOUBLE = 1160,
+  /** 초고속 모드 */
+  TURBO = 1130,
 }
 
 /** 랭크 디비전 종류. 예: 실버1 티어의 1. */
@@ -76,4 +89,16 @@ export enum ERiotLeagueDivision {
   TWO = 'II',
   THREE = 'III',
   FOUR = 'IV',
+}
+
+/** @deprecated queue_id 있으니 안써도될듯 */
+export enum ERiotGameType {
+  /** 일겜, 랭겜 */
+  STANDARD = 'standard',
+  /** 더블업 */
+  PAIR = 'pair',
+  /** 튜토리얼 */
+  TUTORIAL = 'tutorial',
+  /** 실험적모드 */
+  SANDBOX = 'sandbox',
 }

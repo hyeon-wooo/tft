@@ -4,6 +4,7 @@ import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { RiotModule } from './riot/riot.module';
+import { SettingModule } from './setting/setting.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { RiotModule } from './riot/riot.module';
       inject: [ConfigService],
     }),
     RiotModule,
+    SettingModule,
   ],
   controllers: [AppController],
   providers: [AppService],
