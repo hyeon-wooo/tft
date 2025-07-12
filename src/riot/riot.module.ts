@@ -8,5 +8,6 @@ import { SettingModule } from 'src/setting/setting.module';
   imports: [SettingModule],
   controllers: [RiotController],
   providers: [RiotService, RiotClientService],
+  exports: [RiotService],
 })
 export class RiotModule {}

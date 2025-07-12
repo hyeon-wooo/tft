@@ -18,6 +18,7 @@ import { RiotClientService } from './riot-client.service';
 import { SettingService } from 'src/setting/setting.service';
 import { RiotMatchDTO } from './dtos/riot.match.dto';
 import { RiotSummonerDTO } from './dtos/riot.summoner.dto';
+import { RiotDdragonTacticianDTO } from './dtos/riot.ddragon.dto';
 
 @Injectable()
 export class RiotService {
@@ -71,6 +72,10 @@ export class RiotService {
     });
   }
 
+  setCurrentTftVersion(version: string) {
+    this.currentTftVersion = version;
+  }
+
   async getLatestTftVersion(): Promise<string | null> {
     const url = `${this.baseUrl.ddragon}/api/versions.json`;
     const res = await this.riotClientService.send(url);
@@ -89,6 +94,18 @@ export class RiotService {
     version: string = this.currentTftVersion,
   ) {
     return `${this.baseUrl.ddragon}/cdn/${version}/img/profileicon/${iconNumber}.png`;
+  }
+
+  async getTacticianFromDdragon(version: string) {
+    const url = `${this.baseUrl.ddragon}/cdn/${version}/data/ko_KR/tft-tactician.json`;
+    const res = await this.riotClientService.send<{
+      type: string;
+      version: string;
+      data: Record<string, RiotDdragonTacticianDTO>;
+    }>(url);
+    if (!res.success) return null;
+
+    return Object.values(res.data.data);
   }
 
   /** puuid 조회

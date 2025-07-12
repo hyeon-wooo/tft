@@ -5,7 +5,7 @@ export type SettingDocument = HydratedDocument<Setting>;
 
 @Schema()
 export class Setting {
-  @Prop({ type: Number })
+  @Prop({ type: Number, auto: true })
   id: number;
 
   @Prop({ type: Date })

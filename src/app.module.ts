@@ -5,6 +5,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { RiotModule } from './riot/riot.module';
 import { SettingModule } from './setting/setting.module';
+import { TacticianModule } from './tactician/tactician.module';
+import { BatchModule } from './batch/batch.module';
 
 @Module({
   imports: [
@@ -18,12 +20,14 @@ import { SettingModule } from './setting/setting.module';
         uri: configService.get('MONGO_URL'),
         user: configService.get('MONGO_USER'),
         pass: configService.get('MONGO_PW'),
-        dbName: 'ess',
+        dbName: 'brosgg',
       }),
       inject: [ConfigService],
     }),
     RiotModule,
     SettingModule,
+    TacticianModule,
+    BatchModule,
   ],
   controllers: [AppController],
   providers: [AppService],

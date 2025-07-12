@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios, { AxiosError, AxiosInstance } from 'axios';
 
@@ -32,7 +32,7 @@ export class RiotClientService implements OnModuleDestroy {
   constructor(
     private readonly configService: ConfigService,
     /** 테스트 환경에서 모킹한 axios 인스턴스를 주입하기 위해 사용. */
-    axiosInstance?: AxiosInstance,
+    @Optional() private readonly axiosInstance?: AxiosInstance,
   ) {
     this.apiKey = this.configService.get('RIOT_API_KEY')!;
     this.api =
@@ -83,8 +83,7 @@ export class RiotClientService implements OnModuleDestroy {
     resolve: (value: any) => void,
     reject: (reason?: any) => void,
   ) {
-    const requestId = `${url}-${Date.now()}`;
-    this.logger.debug(`[RiotClient] (${requestId}) Request start`);
+    this.logger.debug(`[RiotClient] ${url}`);
 
     try {
       const res = await this.api.get(url);
