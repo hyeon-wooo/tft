@@ -50,6 +50,21 @@ export enum ERiotTier {
   GRANDMASTER = 'GRANDMASTER',
   CHALLENGER = 'CHALLENGER',
 }
+/** 티어 종류 (그마챌) */
+export enum ERiotTierTop {
+  MASTER = 'MASTER',
+  GRANDMASTER = 'GRANDMASTER',
+  CHALLENGER = 'CHALLENGER',
+}
+/** 티어 종류 (그마챌 제외 나머지) */
+export enum ERiotTierRest {
+  IRON = 'IRON',
+  BRONZE = 'BRONZE',
+  SILVER = 'SILVER',
+  GOLD = 'GOLD',
+  PLATINUM = 'PLATINUM',
+  DIAMOND = 'DIAMOND',
+}
 
 /** 초고속모드 티어 종류 */
 export enum ERiotRankingTierTurbo {

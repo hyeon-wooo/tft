@@ -1,6 +1,19 @@
 import { Injectable } from '@nestjs/common';
-import { ERiotPlatform, ERiotQueueType, ERiotRegion } from './riot.enum';
-import { RiotLeagueEntryDTO } from './dtos/riot.league.dto';
+import {
+  ERiotLeagueDivision,
+  ERiotPlatform,
+  ERiotQueueType,
+  ERiotRegion,
+  ERiotTier,
+  ERiotTierRest,
+  ERiotTierTop,
+} from './riot.enum';
+import {
+  RiotLeagueEntryDTO,
+  RiotLeagueItemDTO,
+  RiotLeagueListDTO,
+  RiotTopRatedLadderEntryDTO,
+} from './dtos/riot.league.dto';
 import { RiotClientService } from './riot-client.service';
 import { SettingService } from 'src/setting/setting.service';
 import { RiotMatchDTO } from './dtos/riot.match.dto';
@@ -24,6 +37,7 @@ export class RiotService {
   ) {
     this.baseUrl = {
       common: 'https://api.riotgames.com',
+      ddragon: 'https://ddragon.leagueoflegends.com',
 
       [ERiotRegion.ASIA]: 'https://asia.api.riotgames.com',
       [ERiotRegion.AMERICA]: 'https://americas.api.riotgames.com',
@@ -58,7 +72,7 @@ export class RiotService {
   }
 
   async getLatestTftVersion(): Promise<string | null> {
-    const url = `https://ddragon.leagueoflegends.com/api/versions.json`;
+    const url = `${this.baseUrl.ddragon}/api/versions.json`;
     const res = await this.riotClientService.send(url);
     if (!res.success) return null;
 
@@ -74,7 +88,7 @@ export class RiotService {
     iconNumber: number,
     version: string = this.currentTftVersion,
   ) {
-    return `https://ddragon.leagueoflegends.com/cdn/${version}/img/profileicon/${iconNumber}.png`;
+    return `${this.baseUrl.ddragon}/cdn/${version}/img/profileicon/${iconNumber}.png`;
   }
 
   /** puuid 조회
@@ -109,24 +123,6 @@ export class RiotService {
     return res.data;
   }
 
-  /**
-   * 특정 유저의 현재 랭겜성적 조회
-   */
-  async getLeagueEntryByPuuid(
-    puuid: string,
-    platform: ERiotPlatform = ERiotPlatform.KR,
-  ): Promise<RiotLeagueEntryDTO | null> {
-    const url = `${this.baseUrl[platform]}${this.prefix.league}/by-puuid/${puuid}`;
-    const res = await this.riotClientService.send<RiotLeagueEntryDTO[]>(url);
-    if (!res.success) return null;
-
-    const rankedTft = res.data.find(
-      (item) => item.queueType === ERiotQueueType.TFT,
-    );
-
-    return rankedTft ?? null;
-  }
-
   /** 특정 유저의 매치 ID목록 조회
    * @param puuid 암호화된 puuid
    * @param region 지역 (ERiotRegion)
@@ -157,6 +153,75 @@ export class RiotService {
   ): Promise<RiotMatchDTO | null> {
     const url = `${this.baseUrl[region]}${this.prefix.match}/matches/${matchId}`;
     const res = await this.riotClientService.send<RiotMatchDTO>(url);
+    if (!res.success) return null;
+
+    return res.data;
+  }
+
+  /**
+   * 특정 유저의 현재 랭겜성적 조회
+   */
+  async getLeagueEntriesByPuuid(
+    puuid: string,
+    platform: ERiotPlatform = ERiotPlatform.KR,
+  ): Promise<RiotLeagueEntryDTO | null> {
+    const url = `${this.baseUrl[platform]}${this.prefix.league}/by-puuid/${puuid}`;
+    const res = await this.riotClientService.send<RiotLeagueEntryDTO[]>(url);
+    if (!res.success) return null;
+
+    const rankedTft = res.data.find(
+      (item) => item.queueType === ERiotQueueType.TFT,
+    );
+
+    return rankedTft ?? null;
+  }
+
+  /** 특정 티어의 랭킹 (그마챌은 getLeagueItems 사용) */
+  async getLeagueEntriesByTier(
+    tier: ERiotTierRest,
+    division: ERiotLeagueDivision,
+    page: number = 1,
+    platform: ERiotPlatform = ERiotPlatform.KR,
+  ): Promise<RiotLeagueEntryDTO[] | null> {
+    const url = `${this.baseUrl[platform]}${this.prefix.league}/entries/${tier}/${division}?page=${page}`;
+    const res = await this.riotClientService.send<RiotLeagueEntryDTO[]>(url);
+    if (!res.success) return null;
+
+    return res.data;
+  }
+
+  /** 랭킹 (그 or 마 or 챌) */
+  async getLeagueItems(
+    tier: ERiotTierTop,
+    platform: ERiotPlatform = ERiotPlatform.KR,
+  ): Promise<RiotLeagueItemDTO[] | null> {
+    const url = `${this.baseUrl[platform]}${this.prefix.league}/${tier.toLowerCase()}`;
+
+    const res = await this.riotClientService.send<RiotLeagueListDTO>(url);
+    if (!res.success) return null;
+
+    return res.data.entries;
+  }
+
+  /** 특정 리그의 랭킹 */
+  async getLeagueItemsByLeagueId(
+    leagueId: string,
+    platform: ERiotPlatform = ERiotPlatform.KR,
+  ): Promise<RiotLeagueItemDTO[] | null> {
+    const url = `${this.baseUrl[platform]}${this.prefix.league}/${leagueId}`;
+    const res = await this.riotClientService.send<RiotLeagueListDTO>(url);
+    if (!res.success) return null;
+
+    return res.data.entries;
+  }
+
+  /** 초고속모드 TOP 100 */
+  async getTopOfTurbo(
+    platform: ERiotPlatform = ERiotPlatform.KR,
+  ): Promise<RiotTopRatedLadderEntryDTO[] | null> {
+    const url = `${this.baseUrl[platform]}${this.prefix.league}/rated-ladders/${ERiotQueueType.TURBO}/top`;
+    const res =
+      await this.riotClientService.send<RiotTopRatedLadderEntryDTO[]>(url);
     if (!res.success) return null;
 
     return res.data;
