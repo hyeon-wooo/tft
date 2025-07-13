@@ -10,6 +10,7 @@ import { BatchModule } from './batch/batch.module';
 import { TraitModule } from './trait/trait.module';
 import { ChampModule } from './champ/champ.module';
 import { ItemModule } from './item/item.module';
+import { ImageModule } from './image/image.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { ItemModule } from './item/item.module';
     TraitModule,
     ChampModule,
     ItemModule,
+    ImageModule,
   ],
   controllers: [AppController],
   providers: [AppService],

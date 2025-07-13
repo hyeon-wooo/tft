@@ -2,10 +2,33 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { SwaggerModule } from '@nestjs/swagger';
 import { DocumentBuilder } from '@nestjs/swagger';
+import * as express from 'express';
+import { NestExpressApplication } from '@nestjs/platform-express';
+import * as cookieParser from 'cookie-parser';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
   await app.listen(process.env.PORT ?? 3000);
+
+  // 쿠키 사용
+  app.use(cookieParser());
+
+  // cors 설정
+  app.enableCors({
+    origin:
+      process.env.NODE_ENV === 'production'
+        ? [
+            'https://brosgg.com',
+            'https://www.brosgg.com',
+            'https://brosgg.hyeonwoo.com',
+          ]
+        : ['http://localhost:8080', 'http://localhost:8081'],
+    credentials: true,
+    exposedHeaders: ['Authorization'],
+  });
+
+  // 정적파일
+  app.use('/image', express.static(process.cwd() + '/upload/image'));
 
   const config = new DocumentBuilder()
     .setTitle('bros.gg API')
