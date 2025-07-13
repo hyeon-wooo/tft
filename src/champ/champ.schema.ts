@@ -1,5 +1,6 @@
 import { Prop, SchemaFactory, Schema } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, Types } from 'mongoose';
+import { Image } from 'src/image/image.schema';
 
 export type ChampDocument = HydratedDocument<Champ>;
 
@@ -25,6 +26,8 @@ export class Champ {
   // 실제 챔피언인지 아니면 미니언이나 R-080T처럼 챔피언이 아닌지.
   isRealChamp: boolean;
 
+  // TODO: 이미지들 업로드 + image schema와 연결
+
   @Prop()
   // 원본 이미지 경로 (ddragon baseurl과 합쳐서 사용. 1:1비율이 아니라서 안쓸듯)
   originalImgPath: string;
@@ -44,6 +47,9 @@ export class Champ {
   @Prop()
   // db에 저장한 시간 (ms timestamp)
   ts: number;
+
+  @Prop({ type: Types.ObjectId, ref: 'Image', required: false })
+  image?: Image;
 }
 
 export const ChampSchema = SchemaFactory.createForClass(Champ);

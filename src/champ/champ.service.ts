@@ -24,4 +24,19 @@ export class ChampService {
     }));
     await this.champModel.bulkWrite(operations);
   }
+
+  async connectImageToChamp(champId: string, imageId: string) {
+    // champId로 챔피언을 찾고 image 필드를 imageId로 업데이트
+    const updatedChamp = await this.champModel.findByIdAndUpdate(
+      champId,
+      { image: imageId },
+      { new: true },
+    );
+    return updatedChamp;
+  }
+
+  async getDetailById(champId: string) {
+    // champId로 챔피언을 찾고 image 필드를 populate해서 반환
+    return this.champModel.findById(champId).populate('image');
+  }
 }
