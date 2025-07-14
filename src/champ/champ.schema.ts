@@ -1,6 +1,7 @@
 import { Prop, SchemaFactory, Schema } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
 import { Image } from 'src/image/image.schema';
+import { Trait } from 'src/trait/trait.schema';
 
 export type ChampDocument = HydratedDocument<Champ>;
 
@@ -50,6 +51,64 @@ export class Champ {
 
   @Prop({ type: Types.ObjectId, ref: 'Image', required: false })
   image?: Image;
+
+  // 능력치
+  @Prop({ type: Object, required: false })
+  stat?: {
+    // 체력 (1성)
+    hp1: number;
+    // 체력 (2성)
+    hp2: number;
+    // 체력 (3성)
+    hp3: number;
+
+    // 공격력 (1성)
+    att1: number;
+    // 공격력 (2성)
+    att2: number;
+    // 공격력 (3성)
+    att3: number;
+
+    // 대미지 (1성)
+    dps1: number;
+    // 대미지 (2성)
+    dps2: number;
+    // 대미지 (3성)
+    dps3: number;
+
+    // 공격 사거리 (1~5)
+    attRange: number;
+    // 공격 속도
+    attSpeed: number;
+
+    // 방어력
+    armorPhysical: number;
+    // 마법 저항력
+    armorMagic: number;
+
+    // 전투 시작 시의 초기 마나
+    mana: number;
+  };
+
+  // 스킬 정보
+  @Prop({ type: Object, required: false })
+  skill?: {
+    name: string;
+    nameKo: string;
+
+    descriptions: string[];
+    effects: string[];
+
+    // 마나소모량
+    mana: number;
+
+    // 이미지 경로
+    imgPath: string;
+  };
+
+  // 챔피언이 속한 특성(시너지)
+  @Prop({ type: [Types.ObjectId], ref: 'Trait', required: false })
+  traits?: Trait[];
 }
 
 export const ChampSchema = SchemaFactory.createForClass(Champ);

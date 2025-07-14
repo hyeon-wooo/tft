@@ -117,6 +117,10 @@ export class RiotService {
     return `${this.baseUrl.ddragon}/cdn/${version}/img/tft-tactician/${imgPath}`;
   }
 
+  getItemIconUrl(imgPath: string, version: string = this.currentTftVersion) {
+    return `${this.baseUrl.ddragon}/cdn/${version}/img/tft-item/${imgPath}`;
+  }
+
   async getTacticianFromDdragon(version: string) {
     const url = `${this.baseUrl.ddragon}/cdn/${version}/data/ko_KR/tft-tactician.json`;
     const res = await this.riotClientService.send<{

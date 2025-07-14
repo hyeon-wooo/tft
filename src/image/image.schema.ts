@@ -32,6 +32,18 @@ export class Image {
   @Prop({ type: Number, default: Date.now })
   // db에 저장한 시간 (ms timestamp)
   ts?: number;
+
+  // 설명
+  @Prop({ type: [String], required: false })
+  descriptions?: string[];
+
+  // 효과
+  @Prop({ type: [String], required: false })
+  effects?: string[];
+
+  // 조합에 필요한 아이템 ID 배열
+  @Prop({ type: [String], required: false })
+  needIds?: string[];
 }
 
 export const ImageSchema = SchemaFactory.createForClass(Image);
