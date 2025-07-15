@@ -1,6 +1,6 @@
 import { S3_OBJECT_BASE_URL } from 'src/lib/constant';
 import { Image } from '../image.schema';
-import { ImageUrlDTO } from 'src/common/common.dto';
+import { ImageUrlDTO } from './image.dto';
 
 /** Image -> ImageUrlDTO */
 export const convertImageToImageUrlDTO = (

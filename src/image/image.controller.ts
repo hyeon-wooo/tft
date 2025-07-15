@@ -16,7 +16,7 @@ import { v4 } from 'uuid';
 import { EImageUsage } from './image.enum';
 import { sendSuccessRes } from 'src/common/generateResponse';
 import { ApiCommonResponse } from 'src/common/common.dto';
-import { ImageUploadRequestDTO, ImageUploadResponseDTO } from './image.dto';
+import { ImageUploadRequestDTO, ImageUploadResponseDTO } from './dto/image.dto';
 
 @Controller('image')
 @ApiTags('image; 이미지 업로드')

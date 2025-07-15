@@ -3,7 +3,7 @@ import {
   ChampDetailDTO,
   ChampListItemDTO,
   ChampTraitSummaryDTO,
-} from '../champ.dto';
+} from './champ.dto';
 import { Champ } from '../champ.schema';
 import { S3_OBJECT_BASE_URL } from 'src/lib/constant';
 import { getTraitIconUrl } from 'src/lib/util/riot.util';

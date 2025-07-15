@@ -9,7 +9,7 @@ import {
 } from '@nestjs/swagger';
 import { IsBoolean, IsOptional, IsString } from 'class-validator';
 
-class ErrorResponseDTO {
+export class ErrorResponseDTO {
   @ApiProperty({ description: '에러 메시지' })
   @IsString()
   msg: string;
@@ -44,7 +44,7 @@ export const ApiCommonResponse = (
   const schema = {
     schema: {
       allOf: [
-        // { $ref: getSchemaPath(DefaultResponseDTO) },
+        { $ref: getSchemaPath(DefaultResponseDTO) },
         {
           properties: {
             data: { $ref: getSchemaPath(dataType) },
@@ -55,34 +55,7 @@ export const ApiCommonResponse = (
   };
 
   return applyDecorators(
-    ApiExtraModels(dataType),
+    ApiExtraModels(DefaultResponseDTO, dataType),
     method === 'POST' ? ApiCreatedResponse(schema) : ApiOkResponse(schema),
   );
 };
-
-export class ImageUrlDTO {
-  @ApiProperty({ description: '원본 이미지 경로' })
-  @IsString()
-  url: string;
-
-  @ApiProperty({
-    type: String,
-    description: '썸네일 이미지 경로 (256 x 256)',
-    nullable: true,
-  })
-  url256: string | null;
-
-  @ApiProperty({
-    type: String,
-    description: '썸네일 이미지 경로 (128 x 128)',
-    nullable: true,
-  })
-  url128: string | null;
-
-  @ApiProperty({
-    type: String,
-    description: '썸네일 이미지 경로 (64 x 64)',
-    nullable: true,
-  })
-  url64: string | null;
-}

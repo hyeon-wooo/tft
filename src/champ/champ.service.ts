@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Champ, ChampDocument } from './champ.schema';
 import { FilterQuery, Model, Types } from 'mongoose';
-import { ConnectRecommendItemsToChampItemDTO } from './champ.dto';
+import { ConnectRecommendItemsToChampItemDTO } from './dto/champ.dto';
 
 @Injectable()
 export class ChampService {

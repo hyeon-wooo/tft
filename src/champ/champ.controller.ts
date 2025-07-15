@@ -1,21 +1,26 @@
 import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ChampService } from './champ.service';
-import { ApiBody, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiExtraModels,
+  ApiOperation,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
 import { sendFailRes, sendSuccessRes } from 'src/common/generateResponse';
 import { SettingService } from 'src/setting/setting.service';
 import {
   ChampActivateBodyDTO,
+  ChampDetailDTO,
   ChampListItemDTO,
   ChampListQueryDTO,
   ChampSkillBodyDTO,
-  ChampSkillDTO,
   ChampStatDTO,
   ConnectImageToChampBodyDTO,
   ConnectRecommendItemsToChampBodyDTO,
   ConnectTraitsToChampBodyDTO,
-} from './champ.dto';
+} from './dto/champ.dto';
 import { ApiCommonResponse } from 'src/common/common.dto';
-import { S3_OBJECT_BASE_URL } from 'src/lib/constant';
 import { convertToChampDetail, convertToChampListItem } from './dto/converter';
 
 @Controller('champ')
@@ -28,6 +33,7 @@ export class ChampController {
 
   @Get('/')
   @ApiOperation({ summary: '모든 챔피언 조회' })
+  // @ApiExtraModels()
   @ApiCommonResponse('GET', ChampListItemDTO)
   async getAll(@Query() query: ChampListQueryDTO) {
     const setting = await this.settingService.getSetting();
@@ -58,6 +64,7 @@ export class ChampController {
 
   @Get('/:id')
   @ApiOperation({ summary: '챔피언 상세 정보 조회' })
+  @ApiCommonResponse('GET', ChampDetailDTO)
   async getDetailById(@Param('id') id: string) {
     const found = await this.service.getDetailById(id);
     if (!found) return sendFailRes('존재하지 않는 챔피언입니다.');

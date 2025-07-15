@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { EItemKind } from '../item.enum';
-import { ImageUrlDTO } from 'src/common/common.dto';
+import { ImageUrlDTO } from 'src/image/dto/image.dto';
 
 export class ItemDTO {
   @ApiProperty({ description: '아이템 ID' })
@@ -10,12 +10,11 @@ export class ItemDTO {
   kind: EItemKind;
 
   @ApiProperty({
-    description:
-      '기본 이름. 지정한 언어가 없거나, 원하는 언어에 대응하는 필드가 없는 경우 사용.',
+    description: '아이템 이름',
   })
   name: string;
 
-  @ApiProperty({ description: '이름 (한국어)' })
+  @ApiProperty({ description: '아이템 이름 (한국어)' })
   nameKo: string;
 
   @ApiProperty({
