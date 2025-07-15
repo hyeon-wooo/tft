@@ -16,12 +16,14 @@ async function bootstrap() {
   app.enableCors({
     origin:
       process.env.NODE_ENV === 'production'
-        ? [
+        ? ['https://brosgg.com', 'https://www.brosgg.com']
+        : [
+            'http://localhost:8080',
+            'http://localhost:8081',
+            'http://localhost:3000',
             'https://brosgg.com',
             'https://www.brosgg.com',
-            'https://brosgg.hyeonwoo.com',
-          ]
-        : ['http://localhost:8080', 'http://localhost:8081'],
+          ],
     credentials: true,
     exposedHeaders: ['Authorization'],
   });

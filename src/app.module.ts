@@ -25,6 +25,7 @@ import { ImageModule } from './image/image.module';
         user: configService.get('MONGO_USER'),
         pass: configService.get('MONGO_PW'),
         dbName: 'brosgg',
+        authSource: 'brosgg',
       }),
       inject: [ConfigService],
     }),
