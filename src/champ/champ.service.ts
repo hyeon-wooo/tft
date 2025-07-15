@@ -1,13 +1,40 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Champ, ChampDocument } from './champ.schema';
-import { Model } from 'mongoose';
+import { FilterQuery, Model } from 'mongoose';
 
 @Injectable()
 export class ChampService {
   constructor(
     @InjectModel(Champ.name) private champModel: Model<ChampDocument>,
   ) {}
+
+  async getAll(options?: {
+    season?: number;
+    isRealChamp?: boolean;
+    active?: boolean;
+  }) {
+    const filter: FilterQuery<ChampDocument> = {};
+    if (options) {
+      if (options.season) filter.season = options.season;
+
+      if (typeof options.isRealChamp === 'boolean')
+        filter.isRealChamp = options.isRealChamp;
+
+      if (typeof options.active === 'boolean') filter.active = options.active;
+    }
+
+    return this.champModel
+      .find(filter)
+      .select('-__v -ts -isRealChamp -active -season')
+      .populate('image')
+      .populate('traits')
+      .lean();
+  }
+
+  async updateById(id: string, payload: Partial<Champ>) {
+    return this.champModel.findByIdAndUpdate(id, payload, { new: true });
+  }
 
   async checkChamp(season: number) {
     const champ: Champ | null = await this.champModel.findOne({ season });
@@ -32,6 +59,14 @@ export class ChampService {
       { image: imageId },
       { new: true },
     );
+    return updatedChamp;
+  }
+
+  async connectTraitsToChamp(champId: string, traitIds: string[]) {
+    // champId로 챔피언을 찾아 traits 필드를 traitIds로 업데이트
+    const updatedChamp = await this.champModel
+      .findByIdAndUpdate(champId, { traits: traitIds }, { new: true })
+      .populate('traits');
     return updatedChamp;
   }
 

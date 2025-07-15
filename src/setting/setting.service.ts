@@ -5,14 +5,19 @@ import { InjectModel } from '@nestjs/mongoose';
 
 @Injectable()
 export class SettingService {
+  private currentSetting: Setting | null = null;
+
   constructor(
     @InjectModel(Setting.name)
     private readonly model: Model<Setting>,
   ) {}
 
   async getSetting() {
-    const setting = await this.model.find();
-    return setting[0] ?? null;
+    if (!this.currentSetting) {
+      const setting = await this.model.find();
+      this.currentSetting = setting[0] ?? null;
+    }
+    return this.currentSetting;
   }
   async setSetting(latestTftVersion: string) {
     const setting = await this.model.create({

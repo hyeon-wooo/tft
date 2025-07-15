@@ -1,10 +1,58 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ChampService } from './champ.service';
-import { ApiOperation } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { sendSuccessRes } from 'src/common/generateResponse';
+import { SettingService } from 'src/setting/setting.service';
+import {
+  ChampActivateBodyDTO,
+  ChampListItemDTO,
+  ChampListQueryDTO,
+  ChampSkillDTO,
+  ChampStatDTO,
+  ConnectImageToChampBodyDTO,
+  ConnectTraitsToChampBodyDTO,
+} from './champ.dto';
+import { ApiCommonResponse } from 'src/common/common.dto';
+import { S3_OBJECT_BASE_URL } from 'src/lib/constant';
+import { convertToChampListItem } from './dto/converter';
 
 @Controller('champ')
+@ApiTags('champ; 챔피언')
 export class ChampController {
-  constructor(private readonly service: ChampService) {}
+  constructor(
+    private readonly service: ChampService,
+    private readonly settingService: SettingService,
+  ) {}
+
+  @Get('/')
+  @ApiOperation({ summary: '모든 챔피언 조회' })
+  @ApiCommonResponse('GET', ChampListItemDTO)
+  async getAll(@Query() query: ChampListQueryDTO) {
+    const setting = await this.settingService.getSetting();
+
+    const season = query.season ?? setting.currentSeason ?? 14;
+    const isRealChamp = !query.isRealChamp
+      ? undefined
+      : query.isRealChamp === 'y'
+        ? true
+        : false;
+    const active = !query.active
+      ? undefined
+      : query.active === 'y'
+        ? true
+        : false;
+
+    const all = await this.service.getAll({
+      season,
+      isRealChamp,
+      active,
+    });
+
+    const list: ChampListItemDTO[] = all.map((c) =>
+      convertToChampListItem(c, 'ko'),
+    );
+    return sendSuccessRes({ list });
+  }
 
   @Get('/:id')
   @ApiOperation({ summary: '챔피언 상세 정보 조회' })
@@ -12,17 +60,69 @@ export class ChampController {
     return this.service.getDetailById(id);
   }
 
-  @Post('/:id/image')
+  @Post('/:id/activate')
+  @ApiOperation({ summary: '챔피언 활성화' })
+  @ApiCommonResponse('POST', Boolean)
+  async updateChampActive(
+    @Param('id') id: string,
+    @Body() body: ChampActivateBodyDTO,
+  ) {
+    await this.service.updateById(id, { active: body.active });
+
+    return sendSuccessRes({ active: body.active });
+  }
+
+  @Put('/:id/image')
   @ApiOperation({
     summary: '챔피언에 이미지 지정',
     description: '업로드한 이미지의 ID를 인자로 넘겨야함',
   })
+  @ApiCommonResponse('PUT', Boolean)
   async connectImageToChamp(
     @Param('id') id: string,
-    @Body() body: { imageId: string },
+    @Body() body: ConnectImageToChampBodyDTO,
   ) {
     await this.service.connectImageToChamp(id, body.imageId);
 
-    return {};
+    return sendSuccessRes(true);
+  }
+
+  @Put('/:id/stat')
+  @ApiBody({ type: ChampStatDTO })
+  @ApiOperation({
+    summary: '챔피언 능력치 수정',
+  })
+  @ApiCommonResponse('PUT', Boolean)
+  async updateChampStat(@Param('id') id: string, @Body() body: ChampStatDTO) {
+    await this.service.updateById(id, { stat: body });
+
+    return sendSuccessRes(true);
+  }
+
+  @Put('/:id/skill')
+  @ApiBody({ type: ChampSkillDTO })
+  @ApiOperation({
+    summary: '챔피언 스킬 수정',
+  })
+  @ApiCommonResponse('PUT', Boolean)
+  async updateChampSkill(@Param('id') id: string, @Body() body: ChampSkillDTO) {
+    await this.service.updateById(id, { skill: body });
+
+    return sendSuccessRes(true);
+  }
+
+  @Put('/:id/traits')
+  @ApiBody({ type: ConnectTraitsToChampBodyDTO })
+  @ApiOperation({
+    summary: '챔피언에 특성(시너지) 지정',
+  })
+  @ApiCommonResponse('PUT', Boolean)
+  async connectTraitsToChamp(
+    @Param('id') id: string,
+    @Body() body: ConnectTraitsToChampBodyDTO,
+  ) {
+    await this.service.connectTraitsToChamp(id, body.traitIds);
+
+    return sendSuccessRes(true);
   }
 }

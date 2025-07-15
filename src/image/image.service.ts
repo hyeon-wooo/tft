@@ -17,7 +17,6 @@ import { ConfigService } from '@nestjs/config';
 export class ImageService {
   private s3: S3Client;
   private bucket: string;
-  public s3ObjectBaseUrl = 'https://brosgg.s3.ap-northeast-2.amazonaws.com';
 
   constructor(
     @InjectModel(Image.name) private model: Model<ImageDocument>,

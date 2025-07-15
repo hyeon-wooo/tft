@@ -49,6 +49,10 @@ export class Champ {
   // db에 저장한 시간 (ms timestamp)
   ts: number;
 
+  @Prop({ type: Boolean, default: true })
+  // 활성화 여부 (활성화된 챔피언만 다룸)
+  active?: boolean;
+
   @Prop({ type: Types.ObjectId, ref: 'Image', required: false })
   image?: Image;
 

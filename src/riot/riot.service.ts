@@ -89,38 +89,6 @@ export class RiotService {
     return res.data[0];
   }
 
-  /** 프로필 아이콘 조회
-   * @param iconNumber 프로필 아이콘 번호
-   * @param version TFT 버전
-   * @returns 프로필 아이콘 URL
-   */
-  getProfileIconUrl(
-    iconNumber: number,
-    version: string = this.currentTftVersion,
-  ) {
-    return `${this.baseUrl.ddragon}/cdn/${version}/img/profileicon/${iconNumber}.png`;
-  }
-
-  /** 특성 아이콘 URL 조회
-   * @param imgPath 특성 이미지 경로 (db.traits.imgPath)
-   * @param version TFT 버전
-   * @returns 특성 아이콘 URL
-   */
-  getTraitIconUrl(imgPath: string, version: string = this.currentTftVersion) {
-    return `${this.baseUrl.ddragon}/cdn/${version}/img/tft-trait/${imgPath}`;
-  }
-
-  getTacticianIconUrl(
-    imgPath: string,
-    version: string = this.currentTftVersion,
-  ) {
-    return `${this.baseUrl.ddragon}/cdn/${version}/img/tft-tactician/${imgPath}`;
-  }
-
-  getItemIconUrl(imgPath: string, version: string = this.currentTftVersion) {
-    return `${this.baseUrl.ddragon}/cdn/${version}/img/tft-item/${imgPath}`;
-  }
-
   async getTacticianFromDdragon(version: string) {
     const url = `${this.baseUrl.ddragon}/cdn/${version}/data/ko_KR/tft-tactician.json`;
     const res = await this.riotClientService.send<{

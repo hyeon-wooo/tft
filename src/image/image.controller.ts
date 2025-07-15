@@ -7,13 +7,16 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import * as path from 'path';
 import * as fs from 'fs';
 import { ImageService } from './image.service';
 import { diskStorage } from 'multer';
 import { v4 } from 'uuid';
 import { EImageUsage } from './image.enum';
+import { sendSuccessRes } from 'src/common/generateResponse';
+import { ApiCommonResponse } from 'src/common/common.dto';
+import { ImageUploadRequestDTO, ImageUploadResponseDTO } from './image.dto';
 
 @Controller('image')
 @ApiTags('image; 이미지 업로드')
@@ -23,8 +26,6 @@ export class ImageController {
   constructor(private readonly service: ImageService) {}
 
   @Post('upload')
-  @ApiOperation({ summary: '이미지 업로드' })
-  @ApiConsumes('multipart/form-data')
   @UseInterceptors(
     FileInterceptor('image', {
       storage: diskStorage({
@@ -39,6 +40,10 @@ export class ImageController {
       }),
     }),
   )
+  @ApiOperation({ summary: '이미지 업로드' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: ImageUploadRequestDTO })
+  @ApiCommonResponse('POST', ImageUploadResponseDTO)
   async uploadImage(
     @UploadedFile() file: Express.Multer.File,
     @Body()
@@ -96,7 +101,7 @@ export class ImageController {
         this.logger.error(`[ImageResize/Upload Failed] ${e}`);
       });
 
-    return { fileId };
+    return sendSuccessRes({ imageId: fileId });
 
     // if (body.usage !== EFileUsage.CAMPAIGN_CONTENT)
     //   return sendSuccessRes({ imageId: fileId });

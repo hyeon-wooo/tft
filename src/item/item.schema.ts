@@ -25,13 +25,9 @@ export class Item {
   // 원본 이미지 경로 (ddragon baseurl과 합쳐서 사용. 1:1비율이 아니라서 안쓸듯)
   originalImgPath: string;
 
-  @Prop({ type: String, required: false })
-  // 썸네일 이미지 경로 (128 x 128) (s3 baseurl과 합쳐서 사용)
-  imgPath?: string;
-
-  @Prop({ type: String, required: false })
-  // 썸네일 이미지 경로 (64 x 64) (s3 baseurl과 합쳐서 사용)
-  imgPath64?: string;
+  @Prop({ type: Boolean, default: true })
+  // 활성화 여부 (활성화된 아이템만 다룸)
+  active?: boolean;
 
   @Prop({ index: true })
   // 시즌번호 (14, 15 등)
@@ -40,6 +36,18 @@ export class Item {
   @Prop()
   // db에 저장한 시간 (ms timestamp)
   ts: number;
+
+  // 설명
+  @Prop({ type: [String], required: false })
+  descriptions?: string[];
+
+  // 효과
+  @Prop({ type: [String], required: false })
+  effects?: string[];
+
+  // 조합에 필요한 아이템 ID 배열
+  @Prop({ type: [String], required: false })
+  needIds?: string[];
 }
 
 export const ItemSchema = SchemaFactory.createForClass(Item);

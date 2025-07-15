@@ -19,6 +19,10 @@ export class Setting {
   @Prop()
   // 최신 tft 버전
   latestTftVersion: string;
+
+  @Prop({ type: Number, default: 14 })
+  // 현재 적용된 시즌
+  currentSeason: number;
 }
 
 export const SettingSchema = SchemaFactory.createForClass(Setting);
