@@ -5,8 +5,10 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  ValidateNested,
 } from 'class-validator';
 import { ImageUrlDTO } from 'src/common/common.dto';
+import { ItemDTO } from 'src/item/dto/item.dto';
 import { TraitDTO } from 'src/trait/trait.dto';
 
 export class ChampStatDTO {
@@ -58,8 +60,33 @@ export class ChampSkillDTO {
   @ApiProperty({ description: '마나소모량' })
   mana: number;
 
-  @ApiProperty({ description: '이미지 경로' })
-  imgPath: string;
+  @ApiProperty({ description: '이미지 URL', type: ImageUrlDTO, nullable: true })
+  image: ImageUrlDTO | null;
+}
+export class ChampSkillBodyDTO extends OmitType(ChampSkillDTO, [
+  'image',
+  'nameKo',
+]) {
+  @ApiProperty({ description: '이미지 ID' })
+  @IsString()
+  imageId: string;
+}
+
+export class ChampRecommendItemDTO {
+  @ApiProperty({ description: '아이템 배열' })
+  items: ItemDTO[];
+
+  @ApiProperty({ description: '평균순위' })
+  avgRank: number;
+
+  @ApiProperty({ description: '순방 확률' })
+  top4Rate: number;
+
+  @ApiProperty({ description: '1등 확률' })
+  top1Rate: number;
+
+  @ApiProperty({ description: '게임 수' })
+  games: number;
 }
 
 export class ChampDTO {
@@ -121,6 +148,14 @@ export class ChampDTO {
     nullable: true,
   })
   traits: TraitDTO[] | null;
+
+  // 추천 아이템 빌드
+  @ApiProperty({
+    description: '추천 아이템 빌드',
+    type: [ChampRecommendItemDTO],
+    nullable: true,
+  })
+  recommendItems: ChampRecommendItemDTO[] | null;
 }
 
 export class ChampTraitSummaryDTO {
@@ -135,11 +170,25 @@ export class ChampTraitSummaryDTO {
 }
 export class ChampListItemDTO extends OmitType(ChampDTO, [
   'traits',
+  'recommendItems',
   'ts',
   'isRealChamp',
   'active',
   'season',
   'nameKo',
+]) {
+  @ApiProperty({
+    description: '챔피언이 속한 특성(시너지)',
+    type: [ChampTraitSummaryDTO],
+    nullable: true,
+  })
+  traits: ChampTraitSummaryDTO[] | null;
+}
+export class ChampDetailDTO extends OmitType(ChampDTO, [
+  'ts',
+  'isRealChamp',
+  'nameKo',
+  'traits',
 ]) {
   @ApiProperty({
     description: '챔피언이 속한 특성(시너지)',
@@ -186,4 +235,35 @@ export class ChampActivateResopnseDTO {
   @ApiProperty({ description: '변경된 활성화 여부' })
   @IsBoolean()
   active: boolean;
+}
+
+export class ConnectRecommendItemsToChampItemDTO {
+  @ApiProperty({ description: '아이템ID 배열' })
+  @IsArray()
+  @IsString({ each: true })
+  itemIds: string[];
+
+  @ApiProperty({ description: '평균순위' })
+  @IsNumber()
+  avgRank: number;
+
+  @ApiProperty({ description: '순방 확률' })
+  @IsNumber()
+  top4Rate: number;
+
+  @ApiProperty({ description: '1등 확률' })
+  @IsNumber()
+  top1Rate: number;
+
+  @ApiProperty({ description: '게임 수' })
+  @IsNumber()
+  games: number;
+}
+export class ConnectRecommendItemsToChampBodyDTO {
+  @ApiProperty({
+    description: '추천 아이템 빌드 배열',
+    type: [ConnectRecommendItemsToChampItemDTO],
+  })
+  @IsArray()
+  recommendItems: ConnectRecommendItemsToChampItemDTO[];
 }

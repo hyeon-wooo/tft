@@ -1,8 +1,14 @@
 import { TraitDTO } from 'src/trait/trait.dto';
-import { ChampListItemDTO, ChampTraitSummaryDTO } from '../champ.dto';
+import {
+  ChampDetailDTO,
+  ChampListItemDTO,
+  ChampTraitSummaryDTO,
+} from '../champ.dto';
 import { Champ } from '../champ.schema';
 import { S3_OBJECT_BASE_URL } from 'src/lib/constant';
 import { getTraitIconUrl } from 'src/lib/util/riot.util';
+import { convertToItemDTO } from 'src/item/dto/conveter';
+import { convertImageToImageUrlDTO } from 'src/image/dto/converter';
 
 /** TraitDTO -> ChampTraitSummaryDTO */
 export const convertTraitToChampTraitSummary = (
@@ -38,9 +44,43 @@ export const convertToChampListItem = (
         }
       : null,
     stat: champ.stat ?? null,
-    skill: champ.skill ?? null,
+    skill: champ.skill
+      ? {
+          ...champ.skill,
+          image: convertImageToImageUrlDTO(champ.skill.image),
+        }
+      : null,
     traits:
       champ.traits?.map((t) => convertTraitToChampTraitSummary(t, lang)) ??
       null,
+  };
+};
+
+/** Champ -> ChampDetailDTO */
+export const convertToChampDetail = (
+  champ: Champ,
+  lang?: 'ko',
+): ChampDetailDTO => {
+  return {
+    ...champ,
+    image: convertImageToImageUrlDTO(champ.image),
+    stat: champ.stat ?? null,
+    skill: champ.skill
+      ? {
+          ...champ.skill,
+          image: convertImageToImageUrlDTO(champ.skill.image),
+        }
+      : null,
+    traits:
+      champ.traits?.map((t) => convertTraitToChampTraitSummary(t, lang)) ??
+      null,
+    recommendItems:
+      champ.recommendItems?.map((recomm) => ({
+        items: recomm.items?.map((i) => convertToItemDTO(i)) ?? null,
+        avgRank: recomm.avgRank,
+        top4Rate: recomm.top4Rate,
+        top1Rate: recomm.top1Rate,
+        games: recomm.games,
+      })) ?? [],
   };
 };

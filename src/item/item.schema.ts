@@ -1,5 +1,5 @@
 import { Prop, SchemaFactory, Schema } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, Types } from 'mongoose';
 import { EItemKind } from './item.enum';
 
 export type ItemDocument = HydratedDocument<Item>;
@@ -11,7 +11,7 @@ export class Item {
   _id: string;
 
   @Prop({ type: String, enum: EItemKind, default: EItemKind.UNKNOWN })
-  kind?: EItemKind;
+  kind: EItemKind;
 
   @Prop()
   // 기본 이름. 지정한 언어가 없거나, 원하는 언어에 대응하는 필드가 없는 경우 사용.
@@ -46,8 +46,8 @@ export class Item {
   effects?: string[];
 
   // 조합에 필요한 아이템 ID 배열
-  @Prop({ type: [String], required: false })
-  needIds?: string[];
+  @Prop({ type: [String], ref: 'Item', required: false })
+  needItems?: Item[];
 }
 
 export const ItemSchema = SchemaFactory.createForClass(Item);

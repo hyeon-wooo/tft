@@ -145,6 +145,7 @@ export class BatchService {
         season: isNaN(seasonFromId) ? 0 : seasonFromId,
         isRealChamp,
         ts,
+        active: isRealChamp,
       };
     });
 

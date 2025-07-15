@@ -1,20 +1,22 @@
 import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ChampService } from './champ.service';
 import { ApiBody, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
-import { sendSuccessRes } from 'src/common/generateResponse';
+import { sendFailRes, sendSuccessRes } from 'src/common/generateResponse';
 import { SettingService } from 'src/setting/setting.service';
 import {
   ChampActivateBodyDTO,
   ChampListItemDTO,
   ChampListQueryDTO,
+  ChampSkillBodyDTO,
   ChampSkillDTO,
   ChampStatDTO,
   ConnectImageToChampBodyDTO,
+  ConnectRecommendItemsToChampBodyDTO,
   ConnectTraitsToChampBodyDTO,
 } from './champ.dto';
 import { ApiCommonResponse } from 'src/common/common.dto';
 import { S3_OBJECT_BASE_URL } from 'src/lib/constant';
-import { convertToChampListItem } from './dto/converter';
+import { convertToChampDetail, convertToChampListItem } from './dto/converter';
 
 @Controller('champ')
 @ApiTags('champ; 챔피언')
@@ -57,7 +59,10 @@ export class ChampController {
   @Get('/:id')
   @ApiOperation({ summary: '챔피언 상세 정보 조회' })
   async getDetailById(@Param('id') id: string) {
-    return this.service.getDetailById(id);
+    const found = await this.service.getDetailById(id);
+    if (!found) return sendFailRes('존재하지 않는 챔피언입니다.');
+
+    return sendSuccessRes({ champ: convertToChampDetail(found, 'ko') });
   }
 
   @Post('/:id/activate')
@@ -88,7 +93,6 @@ export class ChampController {
   }
 
   @Put('/:id/stat')
-  @ApiBody({ type: ChampStatDTO })
   @ApiOperation({
     summary: '챔피언 능력치 수정',
   })
@@ -100,19 +104,25 @@ export class ChampController {
   }
 
   @Put('/:id/skill')
-  @ApiBody({ type: ChampSkillDTO })
   @ApiOperation({
     summary: '챔피언 스킬 수정',
   })
   @ApiCommonResponse('PUT', Boolean)
-  async updateChampSkill(@Param('id') id: string, @Body() body: ChampSkillDTO) {
-    await this.service.updateById(id, { skill: body });
+  async updateChampSkill(
+    @Param('id') id: string,
+    @Body() body: ChampSkillBodyDTO,
+  ) {
+    const skill = {
+      ...body,
+      nameKo: body.name,
+      image: body.imageId,
+    };
+    await this.service.updateById(id, { skill });
 
     return sendSuccessRes(true);
   }
 
   @Put('/:id/traits')
-  @ApiBody({ type: ConnectTraitsToChampBodyDTO })
   @ApiOperation({
     summary: '챔피언에 특성(시너지) 지정',
   })
@@ -122,6 +132,20 @@ export class ChampController {
     @Body() body: ConnectTraitsToChampBodyDTO,
   ) {
     await this.service.connectTraitsToChamp(id, body.traitIds);
+
+    return sendSuccessRes(true);
+  }
+
+  @Put('/:id/recommend-items')
+  @ApiOperation({
+    summary: '챔피언에 추천 아이템 빌드 지정',
+  })
+  @ApiCommonResponse('PUT', Boolean)
+  async connectRecommendItemsToChamp(
+    @Param('id') id: string,
+    @Body() body: ConnectRecommendItemsToChampBodyDTO,
+  ) {
+    await this.service.connectRecommendItemsToChamp(id, body.recommendItems);
 
     return sendSuccessRes(true);
   }

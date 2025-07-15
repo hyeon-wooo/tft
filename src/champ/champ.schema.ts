@@ -1,6 +1,7 @@
 import { Prop, SchemaFactory, Schema } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
 import { Image } from 'src/image/image.schema';
+import { Item } from 'src/item/item.schema';
 import { Trait } from 'src/trait/trait.schema';
 
 export type ChampDocument = HydratedDocument<Champ>;
@@ -51,7 +52,7 @@ export class Champ {
 
   @Prop({ type: Boolean, default: true })
   // 활성화 여부 (활성화된 챔피언만 다룸)
-  active?: boolean;
+  active: boolean;
 
   @Prop({ type: Types.ObjectId, ref: 'Image', required: false })
   image?: Image;
@@ -95,7 +96,17 @@ export class Champ {
   };
 
   // 스킬 정보
-  @Prop({ type: Object, required: false })
+  @Prop({
+    type: {
+      name: String,
+      nameKo: String,
+      descriptions: [String],
+      effects: [String],
+      mana: Number,
+      image: { type: Types.ObjectId, ref: 'Image', required: false },
+    },
+    required: false,
+  })
   skill?: {
     name: string;
     nameKo: string;
@@ -106,13 +117,39 @@ export class Champ {
     // 마나소모량
     mana: number;
 
-    // 이미지 경로
-    imgPath: string;
+    image: string;
   };
 
   // 챔피언이 속한 특성(시너지)
   @Prop({ type: [Types.ObjectId], ref: 'Trait', required: false })
   traits?: Trait[];
+
+  // 추천 아이템 빌드
+  @Prop({
+    type: [
+      {
+        items: [{ type: String, ref: 'Item' }], // 아이템ID 배열
+        avgRank: Number,
+        top4Rate: Number,
+        top1Rate: Number,
+        games: Number,
+      },
+    ],
+    required: false,
+    default: [],
+  })
+  recommendItems?: {
+    // 아이템 배열
+    items: Item[];
+    // 평균순위
+    avgRank: number;
+    // 순방 확률
+    top4Rate: number;
+    // 1등 확률
+    top1Rate: number;
+    // 게임 수
+    games: number;
+  }[];
 }
 
 export const ChampSchema = SchemaFactory.createForClass(Champ);

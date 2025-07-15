@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Champ, ChampDocument } from './champ.schema';
-import { FilterQuery, Model } from 'mongoose';
+import { FilterQuery, Model, Types } from 'mongoose';
+import { ConnectRecommendItemsToChampItemDTO } from './champ.dto';
 
 @Injectable()
 export class ChampService {
@@ -29,6 +30,21 @@ export class ChampService {
       .select('-__v -ts -isRealChamp -active -season')
       .populate('image')
       .populate('traits')
+      .lean();
+  }
+
+  async getDetailById(id: string) {
+    return this.champModel
+      .findById(id)
+      .populate('image')
+      .populate('skill.image')
+      .populate('traits')
+      .select('-__v -ts -isRealChamp')
+      .populate({
+        path: 'recommendItems.items',
+        model: 'Item',
+        select: '-active -__v -ts',
+      })
       .lean();
   }
 
@@ -70,8 +86,26 @@ export class ChampService {
     return updatedChamp;
   }
 
-  async getDetailById(champId: string) {
-    // champId로 챔피언을 찾고 image 필드를 populate해서 반환
-    return this.champModel.findById(champId).populate('image');
+  async connectRecommendItemsToChamp(
+    champId: string,
+    recommendItems: ConnectRecommendItemsToChampItemDTO[],
+  ) {
+    const recommendItemsForSave = recommendItems.map((item) => ({
+      items: item.itemIds,
+      avgRank: item.avgRank,
+      top4Rate: item.top4Rate,
+      top1Rate: item.top1Rate,
+      games: item.games,
+    }));
+
+    const updatedChamp = await this.champModel
+      .findByIdAndUpdate(
+        champId,
+        { recommendItems: recommendItemsForSave },
+        { new: true },
+      )
+      .populate('recommendItems.items'); // populate도 추가
+
+    return updatedChamp;
   }
 }
