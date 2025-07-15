@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { EItemKind } from '../item.enum';
 import { ImageUrlDTO } from 'src/image/dto/image.dto';
+import { IsArray } from 'class-validator';
 
 export class ItemDTO {
   @ApiProperty({ description: '아이템 ID' })
@@ -51,4 +52,22 @@ export class ItemDTO {
     nullable: true,
   })
   needItems: ItemDTO[] | null;
+}
+
+export class UpdateItemDescriptionsBodyDTO {
+  @ApiProperty({ description: '설명 배열' })
+  @IsArray()
+  descriptions: string[];
+}
+
+export class UpdateItemEffectsBodyDTO {
+  @ApiProperty({ description: '효과 배열' })
+  @IsArray()
+  effects: string[];
+}
+
+export class UpdateItemNeedItemsBodyDTO {
+  @ApiProperty({ description: '하위아이템 ID 배열' })
+  @IsArray()
+  itemIds: string[];
 }

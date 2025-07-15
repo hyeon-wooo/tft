@@ -6,9 +6,7 @@ import { ConnectRecommendItemsToChampItemDTO } from './dto/champ.dto';
 
 @Injectable()
 export class ChampService {
-  constructor(
-    @InjectModel(Champ.name) private champModel: Model<ChampDocument>,
-  ) {}
+  constructor(@InjectModel(Champ.name) private model: Model<ChampDocument>) {}
 
   async getAll(options?: {
     season?: number;
@@ -25,7 +23,7 @@ export class ChampService {
       if (typeof options.active === 'boolean') filter.active = options.active;
     }
 
-    return this.champModel
+    return this.model
       .find(filter)
       .select('-__v -ts -isRealChamp -active -season')
       .populate('image')
@@ -34,7 +32,7 @@ export class ChampService {
   }
 
   async getDetailById(id: string) {
-    return this.champModel
+    return this.model
       .findById(id)
       .populate('image')
       .populate('skill.image')
@@ -44,16 +42,21 @@ export class ChampService {
         path: 'recommendItems.items',
         model: 'Item',
         select: '-active -__v -ts',
+        populate: {
+          path: 'needItems', // Item 스키마의 needItems 필드
+          model: 'Item',
+          select: '-active -__v -ts -season',
+        },
       })
       .lean();
   }
 
   async updateById(id: string, payload: Partial<Champ>) {
-    return this.champModel.findByIdAndUpdate(id, payload, { new: true });
+    return this.model.findByIdAndUpdate(id, payload, { new: true });
   }
 
   async checkChamp(season: number) {
-    const champ: Champ | null = await this.champModel.findOne({ season });
+    const champ: Champ | null = await this.model.findOne({ season });
     return !!champ;
   }
 
@@ -65,12 +68,12 @@ export class ChampService {
         upsert: true,
       },
     }));
-    await this.champModel.bulkWrite(operations);
+    await this.model.bulkWrite(operations);
   }
 
   async connectImageToChamp(champId: string, imageId: string) {
     // champId로 챔피언을 찾고 image 필드를 imageId로 업데이트
-    const updatedChamp = await this.champModel.findByIdAndUpdate(
+    const updatedChamp = await this.model.findByIdAndUpdate(
       champId,
       { image: imageId },
       { new: true },
@@ -80,7 +83,7 @@ export class ChampService {
 
   async connectTraitsToChamp(champId: string, traitIds: string[]) {
     // champId로 챔피언을 찾아 traits 필드를 traitIds로 업데이트
-    const updatedChamp = await this.champModel
+    const updatedChamp = await this.model
       .findByIdAndUpdate(champId, { traits: traitIds }, { new: true })
       .populate('traits');
     return updatedChamp;
@@ -98,7 +101,7 @@ export class ChampService {
       games: item.games,
     }));
 
-    const updatedChamp = await this.champModel
+    const updatedChamp = await this.model
       .findByIdAndUpdate(
         champId,
         { recommendItems: recommendItemsForSave },
