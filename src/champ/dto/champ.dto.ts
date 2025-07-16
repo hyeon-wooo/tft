@@ -224,17 +224,6 @@ export class ConnectTraitsToChampBodyDTO {
   traitIds: string[];
 }
 
-export class ChampActivateBodyDTO {
-  @ApiProperty({ description: '활성화 여부' })
-  @IsBoolean()
-  active: boolean;
-}
-export class ChampActivateResopnseDTO {
-  @ApiProperty({ description: '변경된 활성화 여부' })
-  @IsBoolean()
-  active: boolean;
-}
-
 export class ConnectRecommendItemsToChampItemDTO {
   @ApiProperty({ description: '아이템ID 배열' })
   @IsArray()

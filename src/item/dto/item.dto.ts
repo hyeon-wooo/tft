@@ -1,13 +1,17 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, OmitType } from '@nestjs/swagger';
 import { EItemKind } from '../item.enum';
 import { ImageUrlDTO } from 'src/image/dto/image.dto';
-import { IsArray } from 'class-validator';
+import { IsArray, IsNumber, IsOptional } from 'class-validator';
 
 export class ItemDTO {
   @ApiProperty({ description: '아이템 ID' })
   _id: string;
 
-  @ApiProperty({ description: '아이템 종류', enum: EItemKind })
+  @ApiProperty({
+    description:
+      '아이템 종류. normal=일반, symbol=상징, artifact=유물, shining=찬란, support=지원, unique=특성, unknown=미지정',
+    enum: EItemKind,
+  })
   kind: EItemKind;
 
   @ApiProperty({
@@ -52,6 +56,26 @@ export class ItemDTO {
     nullable: true,
   })
   needItems: ItemDTO[] | null;
+}
+
+export class ItemListQueryDTO {
+  @ApiPropertyOptional({ description: '시즌' })
+  @IsNumber()
+  @IsOptional()
+  season?: number;
+
+  @ApiPropertyOptional({ description: '활성화 여부. y|n' })
+  @IsOptional()
+  active?: 'y' | 'n';
+}
+export class ItemListItemDTO extends OmitType(ItemDTO, [
+  'ts',
+  'originalImgPath',
+  'nameKo',
+]) {}
+export class ItemListResponseDTO {
+  @ApiProperty({ description: '아이템 목록', type: [ItemListItemDTO] })
+  list: ItemListItemDTO[];
 }
 
 export class UpdateItemDescriptionsBodyDTO {

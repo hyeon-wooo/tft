@@ -1,6 +1,7 @@
 import { Prop, SchemaFactory, Schema } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
 import { EItemKind } from './item.enum';
+import { Image } from 'src/image/image.schema';
 
 export type ItemDocument = HydratedDocument<Item>;
 
@@ -36,6 +37,9 @@ export class Item {
   @Prop()
   // db에 저장한 시간 (ms timestamp)
   ts: number;
+
+  // @Prop({ type: Types.ObjectId, ref: 'Image', required: false })
+  // image?: Image;
 
   // 설명
   @Prop({ type: [String], required: false })

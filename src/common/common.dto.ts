@@ -59,3 +59,14 @@ export const ApiCommonResponse = (
     method === 'POST' ? ApiCreatedResponse(schema) : ApiOkResponse(schema),
   );
 };
+
+export class ActivateBodyDTO {
+  @ApiProperty({ description: '활성화 여부' })
+  @IsBoolean()
+  active: boolean;
+}
+export class ActivateResopnseDTO {
+  @ApiProperty({ description: '변경된 활성화 여부' })
+  @IsBoolean()
+  active: boolean;
+}

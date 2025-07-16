@@ -1,11 +1,30 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { FilterQuery, Model } from 'mongoose';
 import { Item, ItemDocument } from './item.schema';
 
 @Injectable()
 export class ItemService {
   constructor(@InjectModel(Item.name) private model: Model<ItemDocument>) {}
+
+  async getAll(options?: { season?: number; active?: boolean }) {
+    const filter: FilterQuery<ItemDocument> = {};
+    if (options) {
+      if (options.season) filter.season = options.season;
+
+      if (typeof options.active === 'boolean') filter.active = options.active;
+    }
+
+    return this.model
+      .find(filter)
+      .select('-__v -ts -active -season')
+      .populate({
+        path: 'needItems',
+        model: 'Item',
+        select: '-active -__v -ts -season',
+      })
+      .lean();
+  }
 
   async checkItem(season: number) {
     const item = await this.model.findOne({ season });
@@ -26,7 +45,11 @@ export class ItemService {
   async getDetailById(id: string) {
     return this.model
       .findById(id)
-      .populate('needItems')
+      .populate({
+        path: 'needItems',
+        model: 'Item',
+        select: '-active -__v -ts -season -originalImgPath',
+      })
       .select('-__v -ts -season -active')
       .lean();
   }

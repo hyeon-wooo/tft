@@ -39,7 +39,7 @@ export class BatchService {
   }
 
   // DB에 tacticion 세팅
-  @Timeout(3000)
+  // @Timeout(3000)
   async updateTactician() {
     const setting = await this.settingService.getSetting();
     if (!setting) return;
@@ -73,7 +73,7 @@ export class BatchService {
   }
 
   // DB에 trait 세팅
-  @Timeout(3000)
+  // @Timeout(3000)
   async updateTrait() {
     const setting = await this.settingService.getSetting();
     if (!setting) return;
@@ -107,7 +107,7 @@ export class BatchService {
   }
 
   // DB에 champion 세팅
-  @Timeout(3000)
+  // @Timeout(3000)
   async updateChamp() {
     const setting = await this.settingService.getSetting();
     if (!setting) return;
@@ -155,7 +155,7 @@ export class BatchService {
   }
 
   // DB에 item 세팅
-  @Timeout(3000)
+  // @Timeout(3000)
   async updateItem() {
     const setting = await this.settingService.getSetting();
     if (!setting) return;

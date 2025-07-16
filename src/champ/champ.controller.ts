@@ -10,7 +10,6 @@ import {
 import { sendFailRes, sendSuccessRes } from 'src/common/generateResponse';
 import { SettingService } from 'src/setting/setting.service';
 import {
-  ChampActivateBodyDTO,
   ChampDetailDTO,
   ChampListItemDTO,
   ChampListQueryDTO,
@@ -20,7 +19,11 @@ import {
   ConnectRecommendItemsToChampBodyDTO,
   ConnectTraitsToChampBodyDTO,
 } from './dto/champ.dto';
-import { ApiCommonResponse } from 'src/common/common.dto';
+import {
+  ActivateBodyDTO,
+  ActivateResopnseDTO,
+  ApiCommonResponse,
+} from 'src/common/common.dto';
 import { convertToChampDetail, convertToChampListItem } from './dto/converter';
 
 @Controller('champ')
@@ -32,7 +35,10 @@ export class ChampController {
   ) {}
 
   @Get('/')
-  @ApiOperation({ summary: '모든 챔피언 조회' })
+  @ApiOperation({
+    summary: '모든 챔피언 조회',
+    description: '프론트 단에서 호출 시 active=y 필수로 전달.',
+  })
   // @ApiExtraModels()
   @ApiCommonResponse('GET', ChampListItemDTO)
   async getAll(@Query() query: ChampListQueryDTO) {
@@ -74,10 +80,10 @@ export class ChampController {
 
   @Post('/:id/activate')
   @ApiOperation({ summary: '챔피언 활성화' })
-  @ApiCommonResponse('POST', Boolean)
+  @ApiCommonResponse('POST', ActivateResopnseDTO)
   async updateChampActive(
     @Param('id') id: string,
-    @Body() body: ChampActivateBodyDTO,
+    @Body() body: ActivateBodyDTO,
   ) {
     await this.service.updateById(id, { active: body.active });
 
