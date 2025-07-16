@@ -23,6 +23,10 @@ export class Setting {
   @Prop({ type: Number, default: 14 })
   // 현재 적용된 시즌
   currentSeason: number;
+
+  // 랭킹정보 갱신완료일시
+  @Prop({ type: Number, default: Date.now })
+  rankingUpdatedTs: number;
 }
 
 export const SettingSchema = SchemaFactory.createForClass(Setting);

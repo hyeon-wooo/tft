@@ -38,7 +38,7 @@ export enum ERiotPlatform {
   VN2 = 'vn2',
 }
 
-/** 티어 종류 */
+/** 티어 종류 (all) */
 export enum ERiotTier {
   IRON = 'IRON',
   BRONZE = 'BRONZE',

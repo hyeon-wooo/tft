@@ -168,6 +168,23 @@ export class RiotService {
 
     return res.data;
   }
+  /** 소환사 닉네임 조회
+   * @param puuid 암호화된 puuid
+   * @param region 지역 (ERiotRegion)
+   */
+  async getSummonerNameByPuuid(
+    puuid: string,
+    region: ERiotRegion = ERiotRegion.ASIA,
+  ): Promise<{ name: string; tag: string } | null> {
+    const url = `${this.baseUrl[region]}${this.prefix.summoner}/summoners/by-puuid/${puuid}`;
+    const res = await this.riotClientService.send<{
+      gameName: string;
+      tagLine: string;
+    }>(url);
+    if (!res.success) return null;
+
+    return { name: res.data.gameName, tag: res.data.tagLine };
+  }
 
   /** 특정 유저의 매치 ID목록 조회
    * @param puuid 암호화된 puuid
@@ -206,20 +223,17 @@ export class RiotService {
 
   /**
    * 특정 유저의 현재 랭겜성적 조회
+   * @returns 게임모드별로 한 객체씩 담긴 배열
    */
   async getLeagueEntriesByPuuid(
     puuid: string,
     platform: ERiotPlatform = ERiotPlatform.KR,
-  ): Promise<RiotLeagueEntryDTO | null> {
+  ): Promise<RiotLeagueEntryDTO[] | null> {
     const url = `${this.baseUrl[platform]}${this.prefix.league}/by-puuid/${puuid}`;
     const res = await this.riotClientService.send<RiotLeagueEntryDTO[]>(url);
     if (!res.success) return null;
 
-    const rankedTft = res.data.find(
-      (item) => item.queueType === ERiotQueueType.TFT,
-    );
-
-    return rankedTft ?? null;
+    return res.data ?? null;
   }
 
   /** 특정 티어의 랭킹 (그마챌은 getLeagueItems 사용) */

@@ -11,6 +11,7 @@ import { TraitModule } from './trait/trait.module';
 import { ChampModule } from './champ/champ.module';
 import { ItemModule } from './item/item.module';
 import { ImageModule } from './image/image.module';
+import { SummonerModule } from './summoner/summoner.module';
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { ImageModule } from './image/image.module';
     ChampModule,
     ItemModule,
     ImageModule,
+    SummonerModule,
   ],
   controllers: [AppController],
   providers: [AppService],

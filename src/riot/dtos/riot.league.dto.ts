@@ -41,6 +41,17 @@ export class RiotLeagueEntryDTO {
   leaguePoints: number;
 
   @ApiProperty({
+    description: '티어 (초고속모드 only)',
+    nullable: true,
+  })
+  ratedTier: ERiotRankingTierTurbo | null;
+  @ApiProperty({
+    description: '랭크점수 (초고속모드 only)',
+    nullable: true,
+  })
+  ratedRating: number | null;
+
+  @ApiProperty({
     description: '순방 수',
   })
   wins: number;
