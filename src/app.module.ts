@@ -12,6 +12,7 @@ import { ChampModule } from './champ/champ.module';
 import { ItemModule } from './item/item.module';
 import { ImageModule } from './image/image.module';
 import { SummonerModule } from './summoner/summoner.module';
+import { RankingModule } from './ranking/ranking.module';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { SummonerModule } from './summoner/summoner.module';
     ItemModule,
     ImageModule,
     SummonerModule,
+    RankingModule,
   ],
   controllers: [AppController],
   providers: [AppService],

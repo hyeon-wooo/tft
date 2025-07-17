@@ -82,9 +82,11 @@ export class SummonerService {
             tierTurbo: null,
           };
           await this.summonerLeagueService.upsertLeagueEntry(
-            puuid,
-            season,
-            entry.queueType,
+            {
+              puuid,
+              season,
+              queueType: entry.queueType,
+            },
             {
               puuid,
               season,
@@ -119,9 +121,11 @@ export class SummonerService {
             tierTurbo: entry.ratedTier,
           };
           await this.summonerLeagueService.upsertLeagueEntry(
-            puuid,
-            season,
-            entry.queueType,
+            {
+              puuid,
+              season,
+              queueType: entry.queueType,
+            },
             {
               puuid,
               season,

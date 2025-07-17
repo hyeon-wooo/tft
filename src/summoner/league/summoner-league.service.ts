@@ -12,16 +12,34 @@ export class SummonerLeagueService {
   ) {}
 
   async upsertLeagueEntry(
-    puuid: string,
-    season: number,
-    queueType: ERiotQueueType,
+    origin: {
+      puuid: string;
+      season: number;
+      queueType: ERiotQueueType;
+      date?: string;
+    },
     leagueEntry: Partial<LeagueEntry>,
   ) {
-    const date = formatDate(new Date(), { seperator: '' });
+    const date = origin.date || formatDate(new Date(), { seperator: '' });
+    const { tier, division, tierTurbo, lp } = leagueEntry;
     return this.model
       .findOneAndUpdate(
-        { puuid, season, queueType, date },
-        { ...leagueEntry, date },
+        {
+          puuid: origin.puuid,
+          season: origin.season,
+          queueType: origin.queueType,
+          date,
+        },
+        {
+          puuid: origin.puuid,
+          season: origin.season,
+          queueType: origin.queueType,
+          tier,
+          division,
+          tierTurbo,
+          lp,
+          date,
+        },
         {
           upsert: true,
           new: true,

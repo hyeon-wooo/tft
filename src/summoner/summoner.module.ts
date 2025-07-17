@@ -19,5 +19,6 @@ import { SummonerLeagueService } from './league/summoner-league.service';
   ],
   controllers: [SummonerController],
   providers: [SummonerService, SummonerLeagueService],
+  exports: [SummonerService, SummonerLeagueService],
 })
 export class SummonerModule {}

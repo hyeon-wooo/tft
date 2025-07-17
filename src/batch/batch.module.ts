@@ -7,6 +7,8 @@ import { SettingModule } from 'src/setting/setting.module';
 import { TraitModule } from 'src/trait/trait.module';
 import { ChampModule } from 'src/champ/champ.module';
 import { ItemModule } from 'src/item/item.module';
+import { SummonerModule } from 'src/summoner/summoner.module';
+import { RankingModule } from 'src/ranking/ranking.module';
 
 @Module({
   imports: [
@@ -17,6 +19,8 @@ import { ItemModule } from 'src/item/item.module';
     RiotModule,
     ChampModule,
     ItemModule,
+    SummonerModule,
+    RankingModule,
   ],
   providers: [BatchService],
 })

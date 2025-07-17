@@ -28,6 +28,12 @@ export class SettingService {
     return setting;
   }
 
+  async setRankingUpdatedTs() {
+    const setting = await this.model.find();
+    setting[0].rankingUpdatedTs = Date.now();
+    await setting[0].save();
+  }
+
   async getCurrentTftVersion(): Promise<string> {
     const setting = await this.model.find();
     return setting[0]?.currentTftVersion ?? '14.18.1';

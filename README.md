@@ -10,6 +10,6 @@
 ## 랭킹
 
 - 주기적으로 모든 티어 순위 새로 저장 (이 때 각 소환사의 랭크성적을 줌)
-- 랭겜, 더블업, 초고속 각각 가져와서 summoner, leagueentry에 upsert
+- 랭겜, 더블업 각각 가져와서 summoner, leagueentry에 upsert (초고속은 상위 100명밖에 안줘서 최신화시키기 어려움. 전티어구간 모든 유저 정보를 받을 수 있어야 제대로 최신화시킬 수 있음)
 - 랭킹정보 가져온 후 각 소환사의 lp, tier, division은 db에 날짜와 함께 누적시켜야함 (티어그래프 구현하려면 필요함). 날짜별로 마지막 하나만 있으면됨.
 - 조회 시 summoner collection에서 order by lp desc + tier 필터해서 제공.

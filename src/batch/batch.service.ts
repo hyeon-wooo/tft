@@ -1,10 +1,27 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Timeout } from '@nestjs/schedule';
+import { Cron, Timeout } from '@nestjs/schedule';
 import { ChampService } from 'src/champ/champ.service';
 import { EItemKind } from 'src/item/item.enum';
 import { ItemService } from 'src/item/item.service';
+import { formatDate } from 'src/lib/util/date.util';
+import { Ranking } from 'src/ranking/ranking.schema';
+import { RankingService } from 'src/ranking/ranking.service';
+import {
+  RiotLeagueEntryDTO,
+  RiotLeagueItemDTO,
+} from 'src/riot/dtos/riot.league.dto';
+import {
+  ERiotLeagueDivision,
+  ERiotQueueType,
+  ERiotTier,
+  ERiotTierRest,
+  ERiotTierTop,
+} from 'src/riot/riot.enum';
 import { RiotService } from 'src/riot/riot.service';
 import { SettingService } from 'src/setting/setting.service';
+import { SummonerLeagueService } from 'src/summoner/league/summoner-league.service';
+import { Summoner } from 'src/summoner/summoner.schema';
+import { SummonerService } from 'src/summoner/summoner.service';
 import { TacticianService } from 'src/tactician/tactician.service';
 import { TraitService } from 'src/trait/trait.service';
 
@@ -19,6 +36,9 @@ export class BatchService {
     private readonly settingService: SettingService,
     private readonly champService: ChampService,
     private readonly itemService: ItemService,
+    private readonly summonerService: SummonerService,
+    private readonly summonerLeagueService: SummonerLeagueService,
+    private readonly rankingService: RankingService,
   ) {}
 
   // tft 버전 세팅
@@ -194,5 +214,20 @@ export class BatchService {
     await this.itemService.upsertItems(items);
 
     this.logger.verbose(`[Item] ${ver} item 세팅 완료`);
+  }
+
+  // 전 티어 구간 유저 정보 최신화
+  // @Timeout(2000)
+  @Cron('* 1 2 * * *')
+  async refreshAllLeagueInfo() {
+    const startTime = Date.now();
+    this.logger.debug('랭킹 업데이트 시작');
+    await this.rankingService.flushRankingsByQueue(ERiotQueueType.TFT);
+    await this.rankingService.flushRankingsByQueue(ERiotQueueType.DOUBLE);
+    const endTime = Date.now();
+    await this.settingService.setRankingUpdatedTs();
+    this.logger.debug(
+      `[League] 랭킹 업데이트 완료. 소요시간: ${endTime - startTime}ms`,
+    );
   }
 }

@@ -22,6 +22,7 @@ export class RiotClientService implements OnModuleDestroy {
   // Rate limit 관련 필드
   private requestQueue: Array<{
     url: string;
+    retryCount: number;
     resolve: (value: any) => void;
     reject: (reason?: any) => void;
   }> = [];
@@ -83,7 +84,7 @@ export class RiotClientService implements OnModuleDestroy {
     resolve: (value: any) => void,
     reject: (reason?: any) => void,
   ) {
-    this.logger.debug(`[RiotClient] ${url}`);
+    this.logger.verbose(`[RiotClient] ${url}`);
 
     try {
       const res = await this.api.get(url);
@@ -94,6 +95,7 @@ export class RiotClientService implements OnModuleDestroy {
       // 429(Too Many Requests) 처리
       if (err.response?.status === 429 && retryCount < 3) {
         const retryAfter = err.response.headers['retry-after'];
+        this.logger.warn('[RiotClient] 429. Retry-After: ', retryAfter);
         let waitMs = 1000;
         if (retryAfter) {
           const retrySec = Number(retryAfter);
@@ -104,6 +106,7 @@ export class RiotClientService implements OnModuleDestroy {
         setTimeout(() => {
           this.requestQueue.unshift({
             url,
+            retryCount: retryCount + 1,
             resolve: resolve || (() => {}),
             reject: reject || (() => {}),
           });
@@ -142,7 +145,7 @@ export class RiotClientService implements OnModuleDestroy {
     { success: true; data: T } | { success: false; status: number; msg: string }
   > {
     return new Promise((resolve, reject) => {
-      this.requestQueue.push({ url, resolve, reject });
+      this.requestQueue.push({ url, retryCount: 0, resolve, reject });
     });
   }
 }

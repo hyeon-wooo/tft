@@ -176,7 +176,7 @@ export class RiotService {
     puuid: string,
     region: ERiotRegion = ERiotRegion.ASIA,
   ): Promise<{ name: string; tag: string } | null> {
-    const url = `${this.baseUrl[region]}${this.prefix.summoner}/summoners/by-puuid/${puuid}`;
+    const url = `${this.baseUrl[region]}/riot/account/v1/accounts/by-puuid/${puuid}`;
     const res = await this.riotClientService.send<{
       gameName: string;
       tagLine: string;
@@ -258,7 +258,10 @@ export class RiotService {
     const url = `${this.baseUrl[platform]}${this.prefix.league}/${tier.toLowerCase()}`;
 
     const res = await this.riotClientService.send<RiotLeagueListDTO>(url);
-    if (!res.success) return null;
+    if (!res.success) {
+      console.log('getLeagueItems failed: ', res);
+      return null;
+    }
 
     return res.data.entries;
   }

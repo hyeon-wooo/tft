@@ -5,12 +5,15 @@ import { DocumentBuilder } from '@nestjs/swagger';
 import * as express from 'express';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import * as cookieParser from 'cookie-parser';
+import { LogLevel } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   // 쿠키 사용
   app.use(cookieParser());
+
+  app.useLogger(process.env.LOG_LEVEL?.split(',') as LogLevel[]);
 
   // cors 설정
   app.enableCors({
