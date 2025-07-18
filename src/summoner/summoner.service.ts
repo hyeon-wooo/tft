@@ -16,6 +16,10 @@ export class SummonerService {
     private readonly settingService: SettingService,
   ) {}
 
+  async getSummonerList() {
+    return this.model.find().lean();
+  }
+
   /** 소환사 상세정보 조회
    * - db에 등록되지 않은 소환사면 fetch -> insert -> select
    * - db에 등록된 puuid인데, db에등록된 name/tag와 인자로 받은 name/tag가 다르면 db에 최신화
@@ -39,6 +43,19 @@ export class SummonerService {
     }
 
     return found;
+  }
+
+  async getSummonerUpdating(id: string) {
+    const found = await this.model
+      .findOne({ _id: id })
+      .select('updating lastUpdatedTs')
+      .lean();
+    if (!found) return null;
+
+    return {
+      updatedTs: found.lastUpdatedTs,
+      updating: found.updating,
+    };
   }
 
   async fetchSummoner(name: string, tag: string) {

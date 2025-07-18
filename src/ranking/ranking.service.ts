@@ -70,14 +70,13 @@ export class RankingService {
     const parse = async (
       leagueItem: RiotLeagueItemDTO | RiotLeagueEntryDTO,
       options: {
-        queue: ERiotQueueType;
         tier: ERiotTier;
         division: ERiotLeagueDivision;
       },
     ) => {
       // upsert summoner.rankLeague or summoner.doubleUpLeague
 
-      const { queue, tier, division } = options;
+      const { tier, division } = options;
       const { puuid } = leagueItem;
 
       // const fetchedSummoner = await this.riotService.getSummoner(puuid);
@@ -87,7 +86,7 @@ export class RankingService {
 
       const ranking: Partial<Ranking> = {
         puuid,
-        queueType: queue,
+        queueType,
         name: summonerName.name,
         tag: summonerName.tag,
         ts,
@@ -137,7 +136,6 @@ export class RankingService {
       // );
     };
 
-    console.time('그마챌 랭킹 업데이트');
     // 그마챌 랭킹 업데이트
     for (const tierTop of [
       ERiotTierTop.CHALLENGER,
@@ -149,7 +147,6 @@ export class RankingService {
       const slicedLeagueItems = leagueItems.slice(0, 300);
       for (const leagueItem of slicedLeagueItems) {
         await parse(leagueItem, {
-          queue: ERiotQueueType.TFT,
           tier: tierTop as unknown as ERiotTier,
           division: ERiotLeagueDivision.ONE,
         });
@@ -157,7 +154,6 @@ export class RankingService {
 
       this.logger.debug(`[League] ${tierTop} 랭킹 업데이트 완료`);
     }
-    console.timeEnd('그마챌 랭킹 업데이트');
 
     // 나머지티어. 티어별 500명씩.
     const limit = 500;
@@ -198,7 +194,6 @@ export class RankingService {
       // 500명 채운 후 한꺼번에 parse
       for (const entry of leagueEntries.slice(0, limit)) {
         await parse(entry, {
-          queue: ERiotQueueType.TFT,
           tier: entry.tier as unknown as ERiotTier,
           division: entry.rank,
         });

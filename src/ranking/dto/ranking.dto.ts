@@ -29,7 +29,7 @@ export class RankingListResponseDTO {
   @ApiProperty({ description: '랭킹 업데이트 시간. timestamp milliseconds' })
   rankingUpdatedTs: number;
 
-  @ApiProperty({ description: '랭킹 목록' })
+  @ApiProperty({ description: '랭킹 목록', type: [RankingListItemDTO] })
   list: RankingListItemDTO[];
 }
 export class RankingListQueryDTO {
@@ -39,10 +39,15 @@ export class RankingListQueryDTO {
   @ApiProperty({ description: '최대 몇개의 데이터를 받을건지' })
   @IsNumber()
   limit: number;
-  @ApiProperty({ description: '게임모드 종류' })
+  @ApiProperty({
+    description: '게임모드 종류. RANKED_TFT=랭겜, RANKED_TFT_DOUBLE_UP=더블업',
+  })
   @IsEnum(ERiotQueueType)
   queue: ERiotQueueType;
-  @ApiProperty({ description: '티어. 전달하지 않으면 전체티어.' })
+  @ApiProperty({
+    description:
+      '티어. 전달하지 않으면 전체티어. IRON/BRONZE/SILVER/GOLD/PLATINUM/DIAMOND/MASTER/GRANDMASTER/CHALLENGER',
+  })
   @IsOptional()
   @IsEnum(ERiotTier)
   tier?: ERiotTier;

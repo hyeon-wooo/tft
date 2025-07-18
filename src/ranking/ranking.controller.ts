@@ -15,7 +15,11 @@ export class RankingController {
   ) {}
 
   @Get('/')
-  @ApiOperation({ summary: '랭킹 목록 조회' })
+  @ApiOperation({
+    summary: '랭킹 목록 조회',
+    description:
+      '티어별 최대 500개 제공 (그마챌은 300개). 예시: 랭겜 골드티어 500개, 더블업모드 골드티어 500개',
+  })
   @ApiCommonResponse('GET', RankingListResponseDTO)
   async getRanking(@Query() query: RankingListQueryDTO) {
     const { from, limit, queue, tier } = query;
