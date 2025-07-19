@@ -207,4 +207,8 @@ export class RankingService {
 
     this.logger.debug(`[League] ${queueType} 랭킹 업데이트 완료`);
   }
+
+  async count(filter: FilterQuery<RankingDocument>) {
+    return this.model.countDocuments(filter);
+  }
 }

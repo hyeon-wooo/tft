@@ -116,7 +116,6 @@ export class ImageService {
     // key: 예) usage/2024/06/01/uuid.png
     const filePath = path.join(process.cwd(), 'upload', 'image', key);
     if (!fs.existsSync(filePath)) {
-      console.log('#1', filePath);
       return false;
     }
 

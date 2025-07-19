@@ -196,13 +196,17 @@ export class RiotService {
     puuid: string,
     region: ERiotRegion = ERiotRegion.ASIA,
     pagination?: {
-      start: number;
-      count: number;
+      start?: number;
+      startSeconds?: number;
+      endSeconds?: number;
+      count?: number;
     },
   ): Promise<string[] | null> {
-    const start = pagination?.start ?? 0;
-    const count = pagination?.count ?? 20;
-    const url = `${this.baseUrl[region]}${this.prefix.match}/matches/by-puuid/${puuid}/ids?start=${start}&count=${count}`;
+    const start = pagination?.start ?? '';
+    const startSeconds = pagination?.startSeconds ?? '';
+    const endSeconds = pagination?.endSeconds ?? '';
+    const count = pagination?.count ?? 200;
+    const url = `${this.baseUrl[region]}${this.prefix.match}/matches/by-puuid/${puuid}/ids?start=${start}&startTime=${startSeconds}&endTime=${endSeconds}&count=${count}`;
     const res = await this.riotClientService.send<string[]>(url);
     if (!res.success) return null;
 
@@ -259,7 +263,6 @@ export class RiotService {
 
     const res = await this.riotClientService.send<RiotLeagueListDTO>(url);
     if (!res.success) {
-      console.log('getLeagueItems failed: ', res);
       return null;
     }
 

@@ -174,6 +174,9 @@ export class SummonerService {
   async getSummonersById(ids: string[]) {
     return this.model.find({ _id: { $in: ids } }).lean();
   }
+  async getSummonerByIds(id: string[]) {
+    return this.model.findById(id).lean();
+  }
 
   async updateById(id: string, payload: Partial<Summoner>) {
     return this.model.findByIdAndUpdate(id, payload, { new: true }).lean();

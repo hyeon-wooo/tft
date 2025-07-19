@@ -218,7 +218,7 @@ export class BatchService {
 
   // 전 티어 구간 유저 정보 최신화
   // @Timeout(2000)
-  @Cron('* 1 2 * * *')
+  @Cron('0 30 2 * * *')
   async refreshAllLeagueInfo() {
     const startTime = Date.now();
     this.logger.debug('랭킹 업데이트 시작');

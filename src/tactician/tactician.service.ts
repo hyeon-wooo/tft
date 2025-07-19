@@ -10,6 +10,10 @@ export class TacticianService {
     private readonly model: Model<Tactician>,
   ) {}
 
+  async findAll() {
+    return this.model.find({}).select('-__v -ts').lean();
+  }
+
   /** 특정 버전을 타겟으로 저장된 tactician이 있는지 확인
    * @param ver TFT 버전
    * @returns 타겟 버전의 tactician이 있는지 여부. 있으면 true

@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsNumber, IsOptional } from 'class-validator';
+import { ListQueryDTO } from 'src/common/common.dto';
 import {
   ERiotLeagueDivision,
   ERiotQueueType,
@@ -31,14 +32,10 @@ export class RankingListResponseDTO {
 
   @ApiProperty({ description: '랭킹 목록', type: [RankingListItemDTO] })
   list: RankingListItemDTO[];
+
+  totalCount?: number;
 }
-export class RankingListQueryDTO {
-  @ApiProperty({ description: '몇번째 데이터부터 받을건지. 시작값=0' })
-  @IsNumber()
-  from: number;
-  @ApiProperty({ description: '최대 몇개의 데이터를 받을건지' })
-  @IsNumber()
-  limit: number;
+export class RankingListQueryDTO extends ListQueryDTO {
   @ApiProperty({
     description: '게임모드 종류. RANKED_TFT=랭겜, RANKED_TFT_DOUBLE_UP=더블업',
   })

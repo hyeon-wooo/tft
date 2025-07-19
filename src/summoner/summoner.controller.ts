@@ -6,6 +6,7 @@ import { ApiCommonResponse } from 'src/common/common.dto';
 import { SummonerDetailResponseDTO } from './dto/summoner.dto';
 import { convertToSummonerDetailDTO } from './dto/converter';
 import { SettingService } from 'src/setting/setting.service';
+import { MatchService } from 'src/match/match.service';
 
 @Controller('summoner')
 @ApiTags('summoner; 소환사')
@@ -13,6 +14,7 @@ export class SummonerController {
   constructor(
     private readonly service: SummonerService,
     private settingService: SettingService,
+    private matchService: MatchService,
   ) {}
 
   // @Get('/')
@@ -67,7 +69,26 @@ export class SummonerController {
       '호출 후 해당 summoner의 updating 필드가 true로 변경되며, 완료 시 다시 false로 변경됨. 따라서 호출 후 GET /summoner/{id}/check/updating을 주기적으로 호출해서 갱신상태 확인하고, updating=false가 되면 전적목록 api를 호출하면 됨. (실제 전적갱신 작업이나 api는 미구현된 상태임을 참고)',
   })
   async refreshSummonerRank(@Param('id') id: string) {
-    this.service.refreshRankByPuuid(id);
+    const summoner = await this.service.getSummonerById(id);
+    if (!summoner) return sendFailRes('비정상적인 접근입니다.');
+
+    this.service.updateById(id, { updating: true });
+    Promise.all([
+      this.service.refreshRankByPuuid(id),
+      this.matchService.refreshMatchByPuuid(id, summoner.recentGameTs),
+    ])
+      .then((res) => {
+        const lastMatchTs = res[1].lastMatchTs;
+        this.service.updateById(id, {
+          recentGameTs: lastMatchTs,
+        });
+      })
+      .finally(() => {
+        this.service.updateById(id, {
+          updating: false,
+          lastUpdatedTs: Date.now(),
+        });
+      });
 
     return sendSuccessRes(true);
   }

@@ -97,6 +97,12 @@ export enum ERiotQueueId {
   /** 초고속 모드 */
   TURBO = 1130,
 }
+export const ERiotQueueIdMap: Record<ERiotQueueId, ERiotQueueType> = {
+  [ERiotQueueId.NORMAL]: ERiotQueueType.NORMAL,
+  [ERiotQueueId.TFT]: ERiotQueueType.TFT,
+  [ERiotQueueId.DOUBLE]: ERiotQueueType.DOUBLE,
+  [ERiotQueueId.TURBO]: ERiotQueueType.TURBO,
+};
 
 /** 랭크 디비전 종류. 예: 실버1 티어의 1. */
 export enum ERiotLeagueDivision {

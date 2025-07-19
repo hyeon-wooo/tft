@@ -22,12 +22,23 @@ export class RankingController {
   })
   @ApiCommonResponse('GET', RankingListResponseDTO)
   async getRanking(@Query() query: RankingListQueryDTO) {
-    const { from, limit, queue, tier } = query;
+    const { from, limit, queue, tier, needTotalCount } = query;
     const setting = await this.settingService.getSetting();
     const rankingUpdatedTs = setting.rankingUpdatedTs;
 
     const res = await this.service.getRankingsByQueue(from, limit, queue, tier);
 
-    return sendSuccessRes({ list: res, rankingUpdatedTs });
+    const resData: RankingListResponseDTO = {
+      list: res,
+      rankingUpdatedTs,
+    };
+    if (needTotalCount === 'y') {
+      resData.totalCount = await this.service.count({
+        queue,
+        tier,
+      });
+    }
+
+    return sendSuccessRes(resData);
   }
 }

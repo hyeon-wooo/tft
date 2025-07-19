@@ -9,6 +9,7 @@ import {
   LeagueEntrySchema,
 } from './league/summoner-league.schema';
 import { SummonerLeagueService } from './league/summoner-league.service';
+import { MatchModule } from 'src/match/match.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { SummonerLeagueService } from './league/summoner-league.service';
       { name: Summoner.name, schema: SummonerSchema },
       { name: LeagueEntry.name, schema: LeagueEntrySchema },
     ]),
+    MatchModule,
   ],
   controllers: [SummonerController],
   providers: [SummonerService, SummonerLeagueService],

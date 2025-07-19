@@ -13,6 +13,7 @@ import { ItemModule } from './item/item.module';
 import { ImageModule } from './image/image.module';
 import { SummonerModule } from './summoner/summoner.module';
 import { RankingModule } from './ranking/ranking.module';
+import { MatchModule } from './match/match.module';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { RankingModule } from './ranking/ranking.module';
     ImageModule,
     SummonerModule,
     RankingModule,
+    MatchModule,
   ],
   controllers: [AppController],
   providers: [AppService],
