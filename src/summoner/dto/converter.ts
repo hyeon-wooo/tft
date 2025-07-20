@@ -2,14 +2,7 @@ import { getProfileIconUrl } from 'src/lib/util/riot.util';
 import { Summoner } from '../summoner.schema';
 import { LeagueEntry } from '../league/summoner-league.schema';
 import { Types } from 'mongoose';
-
-const convertToLeagueEntrySummaryDTO = (league: LeagueEntry | null) => {
-  if (!league) return null;
-  const { puuid, queueType, season, _id, ...rest } = league;
-  return {
-    ...rest,
-  };
-};
+import { LeagueHistory } from '../league-history/league-history.schema';
 
 export const convertToSummonerDetailDTO = (
   summoner: Summoner,
@@ -21,7 +14,7 @@ export const convertToSummonerDetailDTO = (
   return {
     ...rest,
     profileIconUrl: getProfileIconUrl(summoner.profileIconId),
-    rankLeague: rankLeague ?? null,
+    // rankLeague: rankLeague ?? null,
     doubleUpLeague: doubleUpLeague ?? null,
     turboLeague: turboLeague ?? null,
   };

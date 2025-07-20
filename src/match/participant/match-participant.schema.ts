@@ -28,6 +28,26 @@ export class MatchParticipant {
   @Prop({ type: String, ref: Match.name })
   match: string | Match;
 
+  @Prop({ type: Number })
+  season: number;
+  @Prop({ type: String, enum: ERiotQueueType })
+  queue: ERiotQueueType;
+  @Prop({ type: Number })
+  placement: number;
+
+  @Prop({ type: [Object] })
+  traits: {
+    id: string;
+    activeLevel: number;
+    colorNum: number;
+  }[];
+
+  @Prop({ type: [Object] })
+  units: {
+    id: string;
+    itemIds: string[];
+  }[];
+
   //   // 게임 결과
   //   @Prop({ type: String, enum: ERiotGameType })
   //   gameType: ERiotGameType;

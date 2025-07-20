@@ -7,6 +7,7 @@ import {
 import { FilterQuery, Model } from 'mongoose';
 import { Match } from '../match.schema';
 import { Item } from 'src/item/item.schema';
+import { ERiotQueueType } from 'src/riot/riot.enum';
 
 @Injectable()
 export class MatchParticipantService {
@@ -33,10 +34,16 @@ export class MatchParticipantService {
     options: {
       from: number;
       limit: number;
+      queue?: ERiotQueueType;
     },
   ): Promise<Match[]> {
+    const filter: FilterQuery<MatchParticipantDocument> = { puuid };
+    if (options.queue) {
+      filter.queue = options.queue;
+    }
+
     const found = await this.model
-      .find({ puuid })
+      .find(filter)
       .select('-_id -__v')
       .populate({
         path: 'match',
@@ -58,6 +65,20 @@ export class MatchParticipantService {
       .lean();
 
     return found.map((item) => item.match as Match);
+  }
+
+  async findManyByFilter(
+    filter: FilterQuery<MatchParticipantDocument>,
+    options?: {
+      limit?: number;
+    },
+  ) {
+    const limit = options?.limit;
+
+    let temp = this.model.find(filter).select('-_id -__v');
+    if (limit) temp = temp.limit(limit);
+
+    return temp.lean();
   }
 
   async upsertMany(matchParticipants: Partial<MatchParticipant>[]) {

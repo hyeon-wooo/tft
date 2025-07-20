@@ -23,7 +23,7 @@ export class MatchController {
     @Param('puuid') puuid: string,
     @Query() query: MatchListQueryDTO,
   ) {
-    const { from, limit, needTotalCount } = query;
+    const { from, limit, needTotalCount, queue } = query;
 
     const resData: MatchListResponseDTO = {
       list: [],
@@ -32,6 +32,7 @@ export class MatchController {
     const matches = await this.participantService.findMatchesByPuuid(puuid, {
       from,
       limit,
+      queue,
     });
 
     resData.list = matches.map(convertToMatchDTO);

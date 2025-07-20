@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ListQueryDTO } from 'src/common/common.dto';
 import { ItemDTO } from 'src/item/dto/item.dto';
 import { RiotMatchParticipantDTO } from 'src/riot/dtos/riot.match.dto';
@@ -119,7 +119,15 @@ export class MatchDTO {
   participants: MatchParticipantDTO[];
 }
 
-export class MatchListQueryDTO extends ListQueryDTO {}
+export class MatchListQueryDTO extends ListQueryDTO {
+  @ApiPropertyOptional({
+    enum: ERiotQueueType,
+    enumName: 'ERiotQueueType',
+    description:
+      '게임모드 종류. NORMAL_TFT=일겜, RANKED_TFT=랭겜, RANKED_TFT_DOUBLE_UP=더블업, RANKED_TFT_TURBO=초고속. 미지정 시 전체.',
+  })
+  queue: ERiotQueueType;
+}
 export class MatchListResponseDTO {
   @ApiProperty({
     description: '총 개수',

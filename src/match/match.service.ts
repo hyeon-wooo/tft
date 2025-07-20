@@ -1,16 +1,24 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Match, MatchDocument } from './match.schema';
 import { FilterQuery, Model } from 'mongoose';
 import { MatchParticipantService } from './participant/match-participant.service';
 import { RiotService } from 'src/riot/riot.service';
-import { ERiotQueueIdMap, ERiotRegion } from 'src/riot/riot.enum';
+import {
+  ERiotQueueId,
+  ERiotQueueIdMap,
+  ERiotQueueType,
+  ERiotRegion,
+} from 'src/riot/riot.enum';
 import { wait } from 'src/lib/util/common.util';
 import { TacticianService } from 'src/tactician/tactician.service';
 import { getTacticianIconUrl } from 'src/lib/util/riot.util';
+import { MatchParticipant } from './participant/match-participant.schema';
 
 @Injectable()
 export class MatchService {
+  private readonly logger = new Logger(MatchService.name);
+
   constructor(
     @InjectModel(Match.name) private model: Model<Match>,
     private participantService: MatchParticipantService,
@@ -22,13 +30,118 @@ export class MatchService {
     return this.model.countDocuments(filter);
   }
 
-  async refreshMatchByPuuid(puuid: string, recentGameTs?: number | null) {
+  // 최근 n개 게임 통계. limit없으면 시즌 전체
+  async getRecentStats(puuid: string, season: number, limit?: number) {
+    const found = await this.participantService.findManyByFilter(
+      {
+        puuid,
+        season,
+        queue: ERiotQueueType.TFT,
+      },
+      { limit },
+    );
+
+    // 등수 통계: 평균등수, 순방수, 우승수, 등수 분포 (1등 몇개, 2등 몇개, ...)
+    const placementStats = {
+      games: found.length,
+      count: {
+        1: 0,
+        2: 0,
+        3: 0,
+        4: 0,
+        5: 0,
+        6: 0,
+        7: 0,
+        8: 0,
+      },
+    };
+
+    // 챔피언 통계: 챔피언별 게임수/평균등수. 게임수 desc
+    const championStats: Record<
+      string,
+      {
+        // 이 챔피언이 포함된 게임수
+        games: number;
+        // 이 챔피언이 포함된 게임의 등수 총합
+        placementSum: number;
+      }
+    > = {};
+
+    // 시너지 통계: 시너지별 게임수/평균등수. 게임수 desc
+    const traitStats: Record<
+      string,
+      {
+        // 이 시너지가 포함된 게임수
+        games: number;
+        // 이 시너지가 포함된 게임의 등수 총합
+        placementSum: number;
+      }
+    > = {};
+
+    for (const p of found) {
+      placementStats.count[p.placement]++;
+
+      for (const unit of p.units) {
+        const id = unit.id;
+        if (!championStats[id])
+          championStats[id] = { games: 0, placementSum: 0 };
+        championStats[id].games++;
+        championStats[id].placementSum += p.placement;
+      }
+
+      for (const trait of p.traits) {
+        const id = trait.id;
+        if (!traitStats[id]) traitStats[id] = { games: 0, placementSum: 0 };
+        traitStats[id].games++;
+        traitStats[id].placementSum += p.placement;
+      }
+    }
+
+    /**
+     * {
+     *  placementStats: {
+     *    games: 20,
+     *    count: {
+     *      1: 0,
+     *      2: 0,
+     *      3: 0,
+     *      ...
+     *    },
+     *  },
+     *  championStats: [
+     *    {id: 'TFT14_Zed', games: 20, placementSum: 100},
+     *    {id: 'TFT14_Brand', games: 10, placementSum: 50},
+     *    ...
+     *  ],
+     *  synergystats: [
+     *    {id: 'TFT14_Techie', games: 20, placementSum: 100},
+     * }
+     */
+    return {
+      placementStats,
+      cmapionStats: Object.entries(championStats)
+        .map(([champId, stat]) => ({ id: champId, ...stat }))
+        .sort((a, b) => b.games - a.games || a.placementSum - b.placementSum),
+      traitStats: Object.entries(traitStats)
+        .map(([synergyId, stat]) => ({ id: synergyId, ...stat }))
+        .sort((a, b) => b.games - a.games || a.placementSum - b.placementSum),
+    };
+  }
+
+  // 전적갱신
+  async refreshMatchByPuuid(
+    puuid: string,
+    currentSeason: number,
+    recentGameTs?: number | null,
+  ) {
     const tacticians = await this.tacticianService.findAll();
 
     // db에 저장된 마지막 게임의 다음 초를 라이엇에 start seconds로 전달해서 fetch.
-    let endSeconds = recentGameTs
-      ? Math.ceil(recentGameTs / 1000) - 1
+    let startSeconds = recentGameTs
+      ? Math.floor(recentGameTs / 1000) + 10 // 마지막 게임의 ts에서 1초만 늘리면 다음 게임이 나올 줄 알았는데, 해당 ts의 마지막게임까지 응답함. 한 4~5초 늘리니까 더이상 마지막게임이 안나오던데, 조금 더 여유롭게 10초 늘림.
       : undefined;
+
+    console.log('startSeconds:', recentGameTs, startSeconds);
 
     const ids: string[] = [];
 
@@ -39,7 +152,7 @@ export class MatchService {
         puuid,
         ERiotRegion.ASIA,
         {
-          endSeconds,
+          startSeconds,
           count: limit,
           start,
         },
@@ -51,21 +164,22 @@ export class MatchService {
 
       start += limit;
     }
+    this.logger.verbose(`matchIds: ${ids.length}`);
 
     let lastMatchTs = 0;
+    let top1 = 0;
+    let placementSum = 0;
     for (let i = 0; i < ids.length; i++) {
       const id = ids[i];
       const match = await this.riotService.getMatchById(id, ERiotRegion.ASIA);
       if (!match) continue;
-      if (i === 0) lastMatchTs = match.info.game_datetime;
 
-      const participants = match.info.participants.map((participant) => ({
-        matchId: id,
-        puuid: participant.puuid,
-        match: id,
-      }));
+      // 다음시즌 정보가 입력되기 전에 시즌이 시작되었다면 아직 데이터 수집하지 않음
+      if (match.info.tft_set_number > currentSeason) continue;
 
-      await this.participantService.upsertMany(participants);
+      if (!lastMatchTs) lastMatchTs = match.info.game_datetime;
+
+      const participants: Partial<MatchParticipant>[] = [];
 
       const creating = new this.model({
         queueType: ERiotQueueIdMap[match.info.queue_id],
@@ -74,9 +188,47 @@ export class MatchService {
         season: match.info.tft_set_number,
 
         participants: match.info.participants.map((p) => {
+          // 랭겜 + 이번시즌 + 자기자신 + 1등 -> top1 += 1
+          if (
+            match.info.queue_id === ERiotQueueId.TFT &&
+            match.info.tft_set_number === currentSeason &&
+            p.puuid === puuid
+          ) {
+            placementSum += p.placement;
+            if (p.placement === 1) top1++;
+          }
+
           const tactician = tacticians.find(
             (t) => t._id === p.companion.item_ID,
           );
+
+          const traits = p.traits
+            .filter((t) => t.tier_current > 0)
+            .map((t) => {
+              return {
+                id: t.name,
+                cntUnit: t.num_units,
+                activeLevel: t.tier_current,
+                colorNum: t.style,
+              };
+            });
+
+          participants.push({
+            matchId: id,
+            puuid: p.puuid,
+            match: id,
+            season: match.info.tft_set_number,
+            queue: ERiotQueueIdMap[match.info.queue_id],
+            placement: p.placement,
+            traits,
+            units: p.units.map((u) => {
+              return {
+                id: u.character_id,
+                itemIds: u.itemNames,
+              };
+            }),
+          });
+
           return {
             puuid: p.puuid,
             name: p.riotIdGameName,
@@ -91,16 +243,7 @@ export class MatchService {
               name: tactician?.name ?? '',
               url: getTacticianIconUrl(tactician?.imgPath ?? ''),
             },
-            traits: p.traits
-              .filter((t) => t.tier_current > 0)
-              .map((t) => {
-                return {
-                  id: t.name,
-                  cntUnit: t.num_units,
-                  activeLevel: t.tier_current,
-                  colorNum: t.style,
-                };
-              }),
+            traits,
             units: p.units.map((u) => {
               return {
                 id: u.character_id,
@@ -119,9 +262,11 @@ export class MatchService {
         { upsert: true },
       );
 
+      await this.participantService.upsertMany(participants);
+
       await wait(1000);
     }
 
-    return { lastMatchTs };
+    return { lastMatchTs, top1, placementSum };
   }
 }

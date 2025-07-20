@@ -10,6 +10,7 @@ import {
 
 export type LeagueEntryDocument = HydratedDocument<LeagueEntry>;
 
+// 티어그래프용 수집데이터. 전적갱신 또는 소환사상세api 호출 시 수집됨.
 @Schema()
 export class LeagueEntry {
   @Prop({ type: Types.ObjectId })

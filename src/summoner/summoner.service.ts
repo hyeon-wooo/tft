@@ -6,6 +6,7 @@ import { RiotService } from 'src/riot/riot.service';
 import { ERiotPlatform, ERiotQueueType, ERiotRegion } from 'src/riot/riot.enum';
 import { SummonerLeagueService } from './league/summoner-league.service';
 import { SettingService } from 'src/setting/setting.service';
+import { LeagueHistoryService } from './league-history/league-history.service';
 
 @Injectable()
 export class SummonerService {
@@ -14,6 +15,7 @@ export class SummonerService {
     private readonly summonerLeagueService: SummonerLeagueService,
     private readonly riotService: RiotService,
     private readonly settingService: SettingService,
+    private readonly leagueHistoryService: LeagueHistoryService,
   ) {}
 
   async getSummonerList() {
@@ -43,6 +45,14 @@ export class SummonerService {
     }
 
     return found;
+  }
+
+  // 소환사의 특정시즌 랭겜성적
+  async getSummonerLeagueHistory(id: string, season: number) {
+    return this.leagueHistoryService.findOneByFilter({
+      puuid: id,
+      season,
+    });
   }
 
   async getSummonerUpdating(id: string) {
@@ -91,6 +101,15 @@ export class SummonerService {
     for (const entry of leagueEntries) {
       switch (entry.queueType) {
         case ERiotQueueType.TFT:
+          // 랭겜은 league history에도 upsert
+          await this.leagueHistoryService.upsert(puuid, season, {
+            lp: entry.leaguePoints,
+            tier: entry.tier,
+            division: entry.rank,
+            games: entry.wins + entry.losses,
+            top4: entry.wins,
+          });
+
         case ERiotQueueType.DOUBLE:
           const league = {
             lp: entry.leaguePoints,

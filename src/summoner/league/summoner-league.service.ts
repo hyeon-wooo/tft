@@ -11,6 +11,32 @@ export class SummonerLeagueService {
     @InjectModel(LeagueEntry.name) private model: Model<LeagueEntry>,
   ) {}
 
+  async findTierGraphByPuuid(puuid: string, season: number, limit?: number) {
+    let temp = this.model
+      .find({
+        puuid,
+        season,
+        queueType: ERiotQueueType.TFT,
+      })
+      .sort({ date: -1 })
+      .select('-__v -_id -puuid -tierTurbo -queueType -season');
+
+    if (limit) temp = temp.limit(limit);
+
+    const leagues = await temp.lean();
+
+    const tierGraph = leagues
+      .map((league) => ({
+        tier: league.tier,
+        division: league.division,
+        lp: league.lp,
+        date: league.date,
+      }))
+      .reverse();
+
+    return tierGraph;
+  }
+
   async upsertLeagueEntry(
     origin: {
       puuid: string;

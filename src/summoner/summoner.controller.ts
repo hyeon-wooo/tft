@@ -3,10 +3,15 @@ import { SummonerService } from './summoner.service';
 import { ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { sendFailRes, sendSuccessRes } from 'src/common/generateResponse';
 import { ApiCommonResponse } from 'src/common/common.dto';
-import { SummonerDetailResponseDTO } from './dto/summoner.dto';
+import {
+  SummonerDetailQueryDTO,
+  SummonerDetailResponseDTO,
+} from './dto/summoner.dto';
 import { convertToSummonerDetailDTO } from './dto/converter';
 import { SettingService } from 'src/setting/setting.service';
 import { MatchService } from 'src/match/match.service';
+import { LeagueHistoryService } from './league-history/league-history.service';
+import { SummonerLeagueService } from './league/summoner-league.service';
 
 @Controller('summoner')
 @ApiTags('summoner; 소환사')
@@ -15,6 +20,8 @@ export class SummonerController {
     private readonly service: SummonerService,
     private settingService: SettingService,
     private matchService: MatchService,
+    private summonerLeagueService: SummonerLeagueService,
+    private leagueHistoryService: LeagueHistoryService,
   ) {}
 
   // @Get('/')
@@ -33,15 +40,50 @@ export class SummonerController {
   async getSummonerDetail(
     @Param('name') name: string,
     @Param('tag') tag: string,
+    @Query() query: SummonerDetailQueryDTO,
   ) {
-    const setting = await this.settingService.getSetting();
-    const season = setting.currentSeason;
+    let season: number;
+    if (query.season) season = query.season;
+    else {
+      const setting = await this.settingService.getSetting();
+      season = setting.currentSeason;
+    }
 
     const found = await this.service.getSummonerDetail(name, tag);
-    if (!found) return sendSuccessRes({ summoner: null });
+    if (!found)
+      return sendSuccessRes({
+        summoner: null,
+        leagueHistory: null,
+        recentStats: null,
+        tierGraph: null,
+      });
 
     const summonerDetail = convertToSummonerDetailDTO(found, season);
-    return sendSuccessRes({ summoner: summonerDetail });
+
+    const leagueHistory = await this.leagueHistoryService.findOneByFilter({
+      puuid: summonerDetail._id,
+      season,
+    });
+
+    const tierGraph = await this.summonerLeagueService.findTierGraphByPuuid(
+      summonerDetail._id,
+      season,
+      query.tierGraphLimit || 20,
+    );
+
+    // 최근20게임 통계데이터
+    const recentStats = await this.matchService.getRecentStats(
+      summonerDetail._id,
+      season,
+      20,
+    );
+
+    return sendSuccessRes({
+      summoner: summonerDetail,
+      leagueHistory,
+      recentStats,
+      tierGraph,
+    });
   }
 
   @Get('/:id/check/updating')
@@ -72,15 +114,38 @@ export class SummonerController {
     const summoner = await this.service.getSummonerById(id);
     if (!summoner) return sendFailRes('비정상적인 접근입니다.');
 
+    const setting = await this.settingService.getSetting();
+    const currentSeason = setting.currentSeason;
+
     this.service.updateById(id, { updating: true });
-    Promise.all([
-      this.service.refreshRankByPuuid(id),
-      this.matchService.refreshMatchByPuuid(id, summoner.recentGameTs),
-    ])
-      .then((res) => {
-        const lastMatchTs = res[1].lastMatchTs;
-        this.service.updateById(id, {
-          recentGameTs: lastMatchTs,
+
+    this.service
+      .refreshRankByPuuid(id)
+      .then(() =>
+        this.matchService.refreshMatchByPuuid(
+          id,
+          currentSeason,
+          summoner.recentGameTs,
+        ),
+      )
+      .then(async (res) => {
+        const { lastMatchTs, top1, placementSum } = res;
+
+        if (lastMatchTs)
+          this.service.updateById(id, {
+            recentGameTs: lastMatchTs,
+          });
+
+        const found = await this.leagueHistoryService.findOneByFilter({
+          puuid: id,
+          season: currentSeason,
+        });
+
+        if (!found) return;
+
+        this.leagueHistoryService.upsert(id, currentSeason, {
+          top1: found.top1 + top1,
+          placementSum: found.placementSum + placementSum,
         });
       })
       .finally(() => {
