@@ -7,7 +7,6 @@ import {
   ERiotRegion,
   ERiotTier,
 } from 'src/riot/riot.enum';
-import { LeagueEntry } from './league/summoner-league.schema';
 
 class SummonerLeague {
   // 리그포인트
@@ -80,13 +79,6 @@ export class Summoner {
   // 프로필 아이콘 ID. ddragon url과 합쳐서 프로필 아이콘 조회 가능.
   @Prop({ type: Number })
   profileIconId: number;
-
-  @Prop({ type: SummonerLeague, required: false })
-  rankLeague?: SummonerLeague;
-  @Prop({ type: SummonerLeague, required: false })
-  doubleUpLeague?: SummonerLeague;
-  @Prop({ type: SummonerLeague, required: false })
-  turboLeague?: SummonerLeague;
 
   // 마지막 전적+리그정보 갱신 시간 (timestamp)
   @Prop({ type: Number, default: Date.now })

@@ -11,7 +11,8 @@ import { convertToSummonerDetailDTO } from './dto/converter';
 import { SettingService } from 'src/setting/setting.service';
 import { MatchService } from 'src/match/match.service';
 import { LeagueHistoryService } from './league-history/league-history.service';
-import { SummonerLeagueService } from './league/summoner-league.service';
+import { TierHistoryService } from './tier-history/tier-history.service';
+import { ERiotQueueType } from 'src/riot/riot.enum';
 
 @Controller('summoner')
 @ApiTags('summoner; 소환사')
@@ -20,7 +21,7 @@ export class SummonerController {
     private readonly service: SummonerService,
     private settingService: SettingService,
     private matchService: MatchService,
-    private summonerLeagueService: SummonerLeagueService,
+    private tierHistoryService: TierHistoryService,
     private leagueHistoryService: LeagueHistoryService,
   ) {}
 
@@ -60,12 +61,24 @@ export class SummonerController {
 
     const summonerDetail = convertToSummonerDetailDTO(found, season);
 
-    const leagueHistory = await this.leagueHistoryService.findOneByFilter({
+    const tierRank = await this.leagueHistoryService.findOneByFilter({
       puuid: summonerDetail._id,
       season,
     });
 
-    const tierGraph = await this.summonerLeagueService.findTierGraphByPuuid(
+    const tierDoubleUp = await this.tierHistoryService.findLastOne(
+      summonerDetail._id,
+      ERiotQueueType.DOUBLE,
+      season,
+    );
+
+    const tierTurbo = await this.tierHistoryService.findLastOne(
+      summonerDetail._id,
+      ERiotQueueType.TURBO,
+      season,
+    );
+
+    const tierGraph = await this.tierHistoryService.findTierGraphByPuuid(
       summonerDetail._id,
       season,
       query.tierGraphLimit || 20,
@@ -80,7 +93,9 @@ export class SummonerController {
 
     return sendSuccessRes({
       summoner: summonerDetail,
-      leagueHistory,
+      tierRank,
+      tierDoubleUp,
+      tierTurbo,
       recentStats,
       tierGraph,
     });

@@ -8,11 +8,11 @@ import {
   ERiotTier,
 } from 'src/riot/riot.enum';
 
-export type LeagueEntryDocument = HydratedDocument<LeagueEntry>;
+export type TierHistoryDocument = HydratedDocument<TierHistory>;
 
-// 티어그래프용 수집데이터. 전적갱신 또는 소환사상세api 호출 시 수집됨.
+// 티어그래프용 수집데이터. 전적갱신 또는 소환사상세api 호출 시 수집됨. 날짜별로 마지막 하나만 저장.
 @Schema()
-export class LeagueEntry {
+export class TierHistory {
   @Prop({ type: Types.ObjectId })
   _id: Types.ObjectId;
 
@@ -58,4 +58,4 @@ export class LeagueEntry {
   tierTurbo: ERiotRankingTierTurbo | null;
 }
 
-export const LeagueEntrySchema = SchemaFactory.createForClass(LeagueEntry);
+export const TierHistorySchema = SchemaFactory.createForClass(TierHistory);

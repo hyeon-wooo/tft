@@ -19,7 +19,7 @@ import {
 } from 'src/riot/riot.enum';
 import { RiotService } from 'src/riot/riot.service';
 import { SettingService } from 'src/setting/setting.service';
-import { SummonerLeagueService } from 'src/summoner/league/summoner-league.service';
+import { TierHistoryService } from 'src/summoner/tier-history/tier-history.service';
 import { Summoner } from 'src/summoner/summoner.schema';
 import { SummonerService } from 'src/summoner/summoner.service';
 import { TacticianService } from 'src/tactician/tactician.service';
@@ -36,8 +36,6 @@ export class BatchService {
     private readonly settingService: SettingService,
     private readonly champService: ChampService,
     private readonly itemService: ItemService,
-    private readonly summonerService: SummonerService,
-    private readonly summonerLeagueService: SummonerLeagueService,
     private readonly rankingService: RankingService,
   ) {}
 

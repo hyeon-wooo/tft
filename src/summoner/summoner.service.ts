@@ -4,15 +4,15 @@ import { Model } from 'mongoose';
 import { Summoner, SummonerDocument } from './summoner.schema';
 import { RiotService } from 'src/riot/riot.service';
 import { ERiotPlatform, ERiotQueueType, ERiotRegion } from 'src/riot/riot.enum';
-import { SummonerLeagueService } from './league/summoner-league.service';
 import { SettingService } from 'src/setting/setting.service';
 import { LeagueHistoryService } from './league-history/league-history.service';
+import { TierHistoryService } from './tier-history/tier-history.service';
 
 @Injectable()
 export class SummonerService {
   constructor(
     @InjectModel(Summoner.name) private model: Model<SummonerDocument>,
-    private readonly summonerLeagueService: SummonerLeagueService,
+    private readonly tierHistoryService: TierHistoryService,
     private readonly riotService: RiotService,
     private readonly settingService: SettingService,
     private readonly leagueHistoryService: LeagueHistoryService,
@@ -97,7 +97,6 @@ export class SummonerService {
     const leagueEntries = await this.riotService.getLeagueEntriesByPuuid(puuid);
     if (!leagueEntries) return null;
 
-    const updating: Partial<Summoner> = {};
     for (const entry of leagueEntries) {
       switch (entry.queueType) {
         case ERiotQueueType.TFT:
@@ -117,7 +116,7 @@ export class SummonerService {
             division: entry.rank,
             tierTurbo: null,
           };
-          await this.summonerLeagueService.upsertLeagueEntry(
+          await this.tierHistoryService.upsertTierHistory(
             {
               puuid,
               season,
@@ -131,22 +130,6 @@ export class SummonerService {
             },
           );
 
-          // entry를 summoner의 rankLeagues 혹은 doubleUpLeagues 배열에 추가로 연결
-          if (entry.queueType === ERiotQueueType.TFT)
-            updating.rankLeague = {
-              ...league,
-              top4: entry.wins,
-              // top1: 0,
-              games: entry.wins + entry.losses,
-            };
-          else
-            updating.doubleUpLeague = {
-              ...league,
-              top4: entry.wins,
-              // top1: 0,
-              games: entry.wins + entry.losses,
-            };
-
           break;
 
         case ERiotQueueType.TURBO:
@@ -156,7 +139,7 @@ export class SummonerService {
             division: null,
             tierTurbo: entry.ratedTier,
           };
-          await this.summonerLeagueService.upsertLeagueEntry(
+          await this.tierHistoryService.upsertTierHistory(
             {
               puuid,
               season,
@@ -170,18 +153,9 @@ export class SummonerService {
             },
           );
 
-          updating.turboLeague = {
-            ...league2,
-            top1: 0,
-            top4: entry.wins,
-            games: entry.wins + entry.losses,
-          };
-
           break;
       }
     }
-
-    await this.updateById(puuid, updating);
 
     return true;
   }

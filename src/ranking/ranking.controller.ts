@@ -34,7 +34,7 @@ export class RankingController {
     };
     if (needTotalCount === 'y') {
       resData.totalCount = await this.service.count({
-        queue,
+        queueType: queue,
         tier,
       });
     }

@@ -1,14 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { LeagueEntry } from './summoner-league.schema';
+import { TierHistory } from './tier-history.schema';
 import { Model } from 'mongoose';
 import { ERiotQueueType } from 'src/riot/riot.enum';
 import { formatDate } from 'src/lib/util/date.util';
 
 @Injectable()
-export class SummonerLeagueService {
+export class TierHistoryService {
   constructor(
-    @InjectModel(LeagueEntry.name) private model: Model<LeagueEntry>,
+    @InjectModel(TierHistory.name)
+    private model: Model<TierHistory>,
   ) {}
 
   async findTierGraphByPuuid(puuid: string, season: number, limit?: number) {
@@ -37,17 +38,25 @@ export class SummonerLeagueService {
     return tierGraph;
   }
 
-  async upsertLeagueEntry(
+  async findLastOne(puuid: string, queueType: ERiotQueueType, season: number) {
+    return this.model
+      .findOne({ puuid, queueType, season })
+      .sort({ date: -1 })
+      .select('-__v -_id -puuid -queueType -season -date')
+      .lean();
+  }
+
+  async upsertTierHistory(
     origin: {
       puuid: string;
       season: number;
       queueType: ERiotQueueType;
       date?: string;
     },
-    leagueEntry: Partial<LeagueEntry>,
+    tierHistory: Partial<TierHistory>,
   ) {
     const date = origin.date || formatDate(new Date(), { seperator: '' });
-    const { tier, division, tierTurbo, lp } = leagueEntry;
+    const { tier, division, tierTurbo, lp } = tierHistory;
     return this.model
       .findOneAndUpdate(
         {
