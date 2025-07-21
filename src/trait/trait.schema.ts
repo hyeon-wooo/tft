@@ -17,6 +17,14 @@ export class Trait {
   // 이름 (한국어)
   nameKo: string;
 
+  @Prop({ type: [String], default: [] })
+  // 설명
+  descriptions: string[];
+
+  @Prop({ type: [String], default: [] })
+  // 소속 챔피언ID 배열
+  championIds: string[];
+
   @Prop()
   // 이미지 경로 (ddragon baseurl과 합쳐서 사용)
   imgPath: string;
@@ -24,6 +32,14 @@ export class Trait {
   @Prop({ index: true })
   // tft 버전 (ddragon에서 tactician 불러올 때 사용한 버전)
   ver: string;
+
+  @Prop({ type: Number, default: 0 })
+  // 시즌
+  season: number;
+
+  @Prop({ type: Boolean, default: true })
+  // 활성화 여부
+  active: boolean;
 
   @Prop()
   // db에 저장한 시간 (ms timestamp)

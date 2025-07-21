@@ -7,9 +7,12 @@ export type ItemDocument = HydratedDocument<Item>;
 
 @Schema()
 export class Item {
-  @Prop({ type: String })
-  // 라이엇에서 지정하는 고유ID
+  @Prop({ type: Types.ObjectId })
   _id: string;
+
+  @Prop()
+  // 라이엇에서 지정하는 고유ID
+  id: string;
 
   @Prop({ type: String, enum: EItemKind, default: EItemKind.UNKNOWN })
   kind: EItemKind;
@@ -30,13 +33,13 @@ export class Item {
   // 활성화 여부 (활성화된 아이템만 다룸)
   active?: boolean;
 
-  @Prop({ index: true })
-  // 시즌번호 (14, 15 등)
-  season: number;
+  // @Prop({ index: true })
+  // // 시즌번호 (14, 15 등)
+  // season: number;
 
-  @Prop()
-  // db에 저장한 시간 (ms timestamp)
-  ts: number;
+  // @Prop()
+  // // db에 저장한 시간 (ms timestamp)
+  // ts: number;
 
   // @Prop({ type: Types.ObjectId, ref: 'Image', required: false })
   // image?: Image;
@@ -50,8 +53,12 @@ export class Item {
   effects?: string[];
 
   // 조합에 필요한 아이템 ID 배열
-  @Prop({ type: [String], ref: 'Item', required: false })
+  @Prop({ type: [Types.ObjectId], ref: 'Item', required: false })
   needItems?: Item[];
+
+  @Prop({ index: true })
+  // tft 버전 (ddragon에서 tactician 불러올 때 사용한 버전)
+  ver: string;
 }
 
 export const ItemSchema = SchemaFactory.createForClass(Item);

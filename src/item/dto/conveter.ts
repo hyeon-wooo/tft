@@ -4,7 +4,14 @@ import { ItemDTO } from './item.dto';
 
 export const convertToItemDTO = (item: Item): ItemDTO => {
   return {
-    ...item,
+    _id: item._id.toString(),
+    id: item.id,
+    kind: item.kind,
+    name: item.name,
+    nameKo: item.nameKo,
+    originalImgPath: item.originalImgPath,
+    active: item.active,
+    ver: item.ver,
     image: {
       url: getItemIconUrl(item.originalImgPath),
       url256: null,

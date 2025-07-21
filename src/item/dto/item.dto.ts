@@ -4,8 +4,14 @@ import { ImageUrlDTO } from 'src/image/dto/image.dto';
 import { IsArray, IsNumber, IsOptional } from 'class-validator';
 
 export class ItemDTO {
-  @ApiProperty({ description: '아이템 ID' })
+  @ApiProperty({ description: '아이템 ID (db에서 관리하는 고유ID)' })
   _id: string;
+
+  @ApiProperty({
+    description:
+      '아이템 ID (라이엇에서 지정하는 고유ID. 같은 아이템ID를 쓰더라도 버전에 따라 다른 아이템이 되는 경우가 있어서 _id와 별도로 사용.)',
+  })
+  id: string;
 
   @ApiProperty({
     description:
@@ -35,11 +41,14 @@ export class ItemDTO {
   })
   active?: boolean;
 
-  @ApiProperty({ description: '시즌번호 (14, 15 등)' })
-  season: number;
+  // @ApiProperty({ description: '시즌번호 (14, 15 등)' })
+  // season: number;
 
-  @ApiProperty({ description: 'db에 저장한 시간 (ms timestamp)' })
-  ts: number;
+  // @ApiProperty({ description: 'db에 저장한 시간 (ms timestamp)' })
+  // ts: number;
+
+  @ApiProperty({ description: '버전' })
+  ver: string;
 
   @ApiProperty({ description: '설명', type: [String], nullable: true })
   descriptions: string[] | null;
@@ -69,7 +78,6 @@ export class ItemListQueryDTO {
   active?: 'y' | 'n';
 }
 export class ItemListItemDTO extends OmitType(ItemDTO, [
-  'ts',
   'originalImgPath',
   'nameKo',
 ]) {}

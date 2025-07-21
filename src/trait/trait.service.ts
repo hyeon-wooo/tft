@@ -15,7 +15,7 @@ export class TraitService {
     return !!trait;
   }
 
-  async upsertTraits(traits: Trait[]) {
+  async upsertTraits(traits: Partial<Trait>[]) {
     // id가 이미 있으면 update, 없으면 insert
     const operations = traits.map((t) => ({
       updateOne: {

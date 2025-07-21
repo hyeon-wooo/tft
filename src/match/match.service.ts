@@ -141,8 +141,6 @@ export class MatchService {
       ? Math.floor(recentGameTs / 1000) + 10 // 마지막 게임의 ts에서 1초만 늘리면 다음 게임이 나올 줄 알았는데, 해당 ts의 마지막게임까지 응답함. 한 4~5초 늘리니까 더이상 마지막게임이 안나오던데, 조금 더 여유롭게 10초 늘림.
       : undefined;
 
-    console.log('startSeconds:', recentGameTs, startSeconds);
-
     const ids: string[] = [];
 
     const limit = 200;
@@ -186,6 +184,9 @@ export class MatchService {
         ts: match.info.game_datetime,
         gameLength: Math.ceil(match.info.game_length),
         season: match.info.tft_set_number,
+        ver:
+          match.info.game_version.match(/Releases\/(\d+\.\d+)/)?.[1] ??
+          match.info.game_version, // "Linux Version 15.13.693.4876 (Jun 27 2025/14:33:16) [PUBLIC] <Releases/15.13>" 의 마지막 "15.13"
 
         participants: match.info.participants.map((p) => {
           // 랭겜 + 이번시즌 + 자기자신 + 1등 -> top1 += 1

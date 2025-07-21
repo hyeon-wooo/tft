@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { FilterQuery, Model } from 'mongoose';
+import { FilterQuery, Model, Types } from 'mongoose';
 import { Item, ItemDocument } from './item.schema';
 
 @Injectable()
@@ -26,12 +26,16 @@ export class ItemService {
       .lean();
   }
 
-  async checkItem(season: number) {
-    const item = await this.model.findOne({ season });
+  async checkItem(ver: string) {
+    const item = await this.model.findOne({ ver });
     return !!item;
   }
 
-  async upsertItems(items: Item[]) {
+  async insertMany(items: Partial<Item>[]) {
+    return this.model.insertMany(items);
+  }
+
+  async upsertItems(items: Partial<Item>[]) {
     const operations = items.map((i) => ({
       updateOne: {
         filter: { _id: i._id },
@@ -40,6 +44,19 @@ export class ItemService {
       },
     }));
     await this.model.bulkWrite(operations);
+  }
+
+  async updateAllItems() {
+    const items = await this.model.find({});
+    const newItems = items.map((i) => {
+      const obj = i.toObject();
+      return { ...obj, _id: new Types.ObjectId() }; // 새 _id 할당
+    });
+    // 새 도큐먼트 insert
+    await this.model.insertMany(newItems);
+    // 기존 도큐먼트 삭제
+    const ids = items.map((i) => i._id);
+    await this.model.deleteMany({ _id: { $in: ids } });
   }
 
   async getDetailById(id: string) {
@@ -60,6 +77,10 @@ export class ItemService {
 
   // itemId 배열을 받아 needItems 필드를 업데이트
   async updateNeedItems(itemId: string, needItems: string[]) {
-    return this.model.findByIdAndUpdate(itemId, { needItems }, { new: true });
+    return this.model.findByIdAndUpdate(
+      new Types.ObjectId(itemId),
+      { needItems: needItems.map((id) => new Types.ObjectId(id)) },
+      { new: true },
+    );
   }
 }

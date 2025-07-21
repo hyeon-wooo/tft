@@ -179,12 +179,11 @@ export class BatchService {
     if (!setting) return;
 
     const ver = setting.currentTftVersion;
-    const season = 14;
 
-    const isExist = await this.itemService.checkItem(season);
+    const isExist = await this.itemService.checkItem(ver);
     if (isExist) {
       this.logger.verbose(
-        `[Item] ${season}시즌 아이템 이미 세팅되어 있으므로 작업 중단`,
+        `[Item] ${ver}버전 아이템 이미 세팅되어 있으므로 작업 중단`,
       );
       return;
     }
@@ -199,7 +198,8 @@ export class BatchService {
       if (c.name.endsWith('상징')) kind = EItemKind.SYMBOL;
 
       return {
-        _id: c.id,
+        id: c.id,
+        ver,
         kind,
         name: c.name,
         nameKo: c.name,
@@ -209,7 +209,7 @@ export class BatchService {
       };
     });
 
-    await this.itemService.upsertItems(items);
+    await this.itemService.insertMany(items);
 
     this.logger.verbose(`[Item] ${ver} item 세팅 완료`);
   }
