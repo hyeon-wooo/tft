@@ -10,6 +10,12 @@ import { ImageUrlDTO } from 'src/image/dto/image.dto';
 import { ItemDTO } from 'src/item/dto/item.dto';
 import { TraitDTO } from 'src/trait/trait.dto';
 
+export class ChampCodeDTO {
+  @ApiProperty({ description: '챔피언 코드' })
+  @IsString()
+  code: string;
+}
+
 export class ChampStatDTO {
   @ApiProperty({ description: '체력 (1성)' })
   hp1: number;

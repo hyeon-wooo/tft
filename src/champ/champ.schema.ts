@@ -46,6 +46,10 @@ export class Champ {
   // 시즌번호 (14, 15 등)
   season: number;
 
+  // 팀코드 생성 시 활용할 챔피언코드번호. 따로 제공하는 곳이 없어서 롤체지지 배치툴 이용해서 하나하나 따와서 update시켜야함.
+  @Prop({ type: String, required: false })
+  code?: string;
+
   @Prop()
   // db에 저장한 시간 (ms timestamp)
   ts: number;

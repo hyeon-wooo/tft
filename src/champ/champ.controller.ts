@@ -10,6 +10,7 @@ import {
 import { sendFailRes, sendSuccessRes } from 'src/common/generateResponse';
 import { SettingService } from 'src/setting/setting.service';
 import {
+  ChampCodeDTO,
   ChampDetailDTO,
   ChampListItemDTO,
   ChampListQueryDTO,
@@ -101,6 +102,18 @@ export class ChampController {
     @Body() body: ConnectImageToChampBodyDTO,
   ) {
     await this.service.connectImageToChamp(id, body.imageId);
+
+    return sendSuccessRes(true);
+  }
+
+  @Put('/:id/code')
+  @ApiOperation({
+    summary: '챔피언 코드번호 수정',
+    description: '코드번호: 팀코드의 요소가 되는 챔피언별 고유코드.',
+  })
+  @ApiCommonResponse('PUT', Boolean)
+  async updateChampCode(@Param('id') id: string, @Body() body: ChampCodeDTO) {
+    await this.service.updateById(id, { code: body.code });
 
     return sendSuccessRes(true);
   }

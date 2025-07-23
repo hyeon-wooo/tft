@@ -14,6 +14,7 @@ import { ImageModule } from './image/image.module';
 import { SummonerModule } from './summoner/summoner.module';
 import { RankingModule } from './ranking/ranking.module';
 import { MatchModule } from './match/match.module';
+import { VersionModule } from './version/version.module';
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { MatchModule } from './match/match.module';
     SummonerModule,
     RankingModule,
     MatchModule,
+    VersionModule,
   ],
   controllers: [AppController],
   providers: [AppService],
