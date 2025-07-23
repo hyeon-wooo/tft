@@ -55,3 +55,17 @@ export class RiotDdragonItemDTO {
     h: number;
   };
 }
+export class RiotDdragonAugmentDTO {
+  id: string;
+  name: string;
+  description: string;
+  image: {
+    full: string;
+    sprite: string;
+    group: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+  };
+}

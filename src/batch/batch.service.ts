@@ -24,6 +24,7 @@ import { Summoner } from 'src/summoner/summoner.schema';
 import { SummonerService } from 'src/summoner/summoner.service';
 import { TacticianService } from 'src/tactician/tactician.service';
 import { TraitService } from 'src/trait/trait.service';
+import { AugmentService } from 'src/augment/augment.service';
 
 @Injectable()
 export class BatchService {
@@ -37,6 +38,7 @@ export class BatchService {
     private readonly champService: ChampService,
     private readonly itemService: ItemService,
     private readonly rankingService: RankingService,
+    private readonly augmentService: AugmentService,
   ) {}
 
   // tft 버전 세팅
@@ -88,6 +90,38 @@ export class BatchService {
     await this.tacticianService.upsertTacticians(tacticians);
 
     this.logger.verbose(`[Tactician] ${ver} tactician 세팅 완료`);
+  }
+
+  // DB에 augment 세팅
+  // @Timeout(2000)
+  async updateAugment() {
+    const setting = await this.settingService.getSetting();
+    if (!setting) return;
+
+    const ver = setting.currentTftVersion;
+
+    const isExist = await this.augmentService.checkAugment(ver);
+    if (isExist) {
+      this.logger.verbose(
+        `[Augment] ${ver} augment 이미 세팅되어 있으므로 작업 중단`,
+      );
+      return;
+    }
+
+    const augmentList = await this.riotService.getAugmentFromDdragon(ver);
+    if (!augmentList) return;
+
+    const augments = augmentList.map((t) => ({
+      id: t.id,
+      ver,
+      name: t.name,
+      description: t.description,
+      imgPath: t.image.full,
+    }));
+
+    await this.augmentService.insertAugments(augments);
+
+    this.logger.verbose(`[Augment] ${ver} augment 세팅 완료`);
   }
 
   // DB에 trait 세팅

@@ -9,6 +9,7 @@ import { ChampModule } from 'src/champ/champ.module';
 import { ItemModule } from 'src/item/item.module';
 import { SummonerModule } from 'src/summoner/summoner.module';
 import { RankingModule } from 'src/ranking/ranking.module';
+import { AugmentModule } from 'src/augment/augment.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { RankingModule } from 'src/ranking/ranking.module';
     ItemModule,
     SummonerModule,
     RankingModule,
+    AugmentModule,
   ],
   providers: [BatchService],
 })

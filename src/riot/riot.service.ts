@@ -19,6 +19,7 @@ import { SettingService } from 'src/setting/setting.service';
 import { RiotMatchDTO } from './dtos/riot.match.dto';
 import { RiotSummonerDTO } from './dtos/riot.summoner.dto';
 import {
+  RiotDdragonAugmentDTO,
   RiotDdragonChampDTO,
   RiotDdragonItemDTO,
   RiotDdragonTacticianDTO,
@@ -137,6 +138,18 @@ export class RiotService {
     return Object.values(res.data.data).filter(
       (item) => !item.id.includes('Tutorial'),
     );
+  }
+
+  async getAugmentFromDdragon(version: string) {
+    const url = `${this.baseUrl.ddragon}/cdn/${version}/data/ko_KR/tft-augments.json`;
+    const res = await this.riotClientService.send<{
+      type: string;
+      version: string;
+      data: Record<string, RiotDdragonAugmentDTO>;
+    }>(url);
+    if (!res.success) return null;
+
+    return Object.values(res.data.data);
   }
 
   /** puuid 조회

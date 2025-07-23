@@ -16,6 +16,7 @@ import { RankingModule } from './ranking/ranking.module';
 import { MatchModule } from './match/match.module';
 import { VersionModule } from './version/version.module';
 import { DeckModule } from './deck/deck.module';
+import { AugmentModule } from './augment/augment.module';
 
 @Module({
   imports: [
@@ -47,6 +48,7 @@ import { DeckModule } from './deck/deck.module';
     MatchModule,
     VersionModule,
     DeckModule,
+    AugmentModule,
   ],
   controllers: [AppController],
   providers: [AppService],

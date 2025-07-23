@@ -1,5 +1,6 @@
 import { Prop, SchemaFactory, Schema } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
+import { Augment } from 'src/augment/augment.schema';
 import { Champ } from 'src/champ/champ.schema';
 import { Item } from 'src/item/item.schema';
 import { ERiotTier } from 'src/riot/riot.enum';
@@ -7,7 +8,9 @@ import { ERiotTier } from 'src/riot/riot.enum';
 export type DeckDocument = HydratedDocument<Deck>;
 
 class DeckChampion {
+  @Prop({ type: Number })
   row: number;
+  @Prop({ type: Number })
   col: number;
 
   @Prop({ type: String, ref: Champ.name })
@@ -38,6 +41,19 @@ class DeckStats {
   pickRate: number;
 }
 
+class DeckCoreChampion {
+  // 챔피언
+  @Prop({ type: String, ref: Champ.name })
+  champion: string | Champ;
+
+  // 첫번째 3신기
+  @Prop({ type: [Types.ObjectId], ref: Item.name })
+  recommendItems: (Types.ObjectId | Item)[];
+  // 대체템 최대 2개
+  @Prop({ type: [Types.ObjectId], ref: Item.name })
+  alternativeItems: (Types.ObjectId | Item)[];
+}
+
 @Schema()
 export class Deck {
   @Prop({ type: Types.ObjectId })
@@ -56,8 +72,12 @@ export class Deck {
   levelUpRounds: { level: number; round: string }[];
 
   // 증강체
-  @Prop({ type: [String] })
-  augments: string[];
+  @Prop({ type: [Types.ObjectId], ref: Augment.name })
+  augments: (Types.ObjectId | Augment)[];
+
+  // 핵심챔프
+  @Prop({ type: [DeckCoreChampion] })
+  coreChampions: DeckCoreChampion[];
 
   // 포함된 챔피언ID. 필터용.
   @Prop({ type: [String] })
