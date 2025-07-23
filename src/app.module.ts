@@ -15,6 +15,7 @@ import { SummonerModule } from './summoner/summoner.module';
 import { RankingModule } from './ranking/ranking.module';
 import { MatchModule } from './match/match.module';
 import { VersionModule } from './version/version.module';
+import { DeckModule } from './deck/deck.module';
 
 @Module({
   imports: [
@@ -45,6 +46,7 @@ import { VersionModule } from './version/version.module';
     RankingModule,
     MatchModule,
     VersionModule,
+    DeckModule,
   ],
   controllers: [AppController],
   providers: [AppService],

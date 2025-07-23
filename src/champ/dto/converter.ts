@@ -29,6 +29,7 @@ export const convertToChampListItem = (
 ): ChampListItemDTO => {
   return {
     ...champ,
+    code: champ.code ?? '000',
     image: champ.image
       ? {
           url: `${S3_OBJECT_BASE_URL}/${champ.image.path}`,
@@ -63,6 +64,7 @@ export const convertToChampDetail = (
 ): ChampDetailDTO => {
   return {
     ...champ,
+    code: champ.code ?? '000',
     image: convertImageToImageUrlDTO(champ.image),
     stat: champ.stat ?? null,
     skill: champ.skill

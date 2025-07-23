@@ -110,6 +110,11 @@ export class ChampDTO {
   tier: number;
 
   @ApiProperty({
+    description: '팀코드 생성용 챔피언코드. 카카오톡 톡게시판의 설명 참고.',
+  })
+  code: string;
+
+  @ApiProperty({
     description:
       '실제 챔피언인지 아니면 미니언이나 R-080T처럼 챔피언이 아닌지.',
   })
