@@ -34,8 +34,8 @@ class PatchContent {
   name: string;
 
   // 이름 (한국어)
-  @Prop({ type: String })
-  nameKo: string;
+  @Prop({ type: String, required: false })
+  nameKo?: string;
 
   // 패치 방향 (상향/하향/변경)
   @Prop({ type: EPatchDirection, required: false })
@@ -59,6 +59,10 @@ export class PatchVersion {
 
   @Prop({ type: Number })
   releaseTs: number;
+
+  // insert 시 false, 이후 해당 패치의 아이템/특성/증강체 등이 update되면 true로 update. 서버 실행 시 active인 가장 마지막 버전을 현재 버전으로 삼음.
+  @Prop({ type: Boolean, default: false })
+  active: boolean;
 
   // 시스템 패치 내용
   @Prop({ type: [String] })
