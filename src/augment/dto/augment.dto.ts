@@ -15,14 +15,14 @@ export class AugmentDTO {
   @ApiProperty({ description: '증강체 설명' })
   description: string;
 
-  @ApiProperty({ description: '이미지', type: ImageUrlDTO })
-  image: ImageUrlDTO;
+  @ApiProperty({ description: '이미지 url' })
+  url: string;
 
   @ApiProperty({ description: '증강체 색상', enum: EAugmentColor })
   color: EAugmentColor;
 
   @ApiProperty({ description: 'TFT패치버전' })
-  ver: string;
+  gameVersion: string;
 }
 
 export class AugmentListQueryDTO {

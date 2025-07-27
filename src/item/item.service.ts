@@ -15,15 +15,47 @@ export class ItemService {
       if (typeof options.active === 'boolean') filter.active = options.active;
     }
 
-    return this.model
-      .find(filter)
-      .select('-__v -ts -active -season')
-      .populate({
-        path: 'needItems',
-        model: 'Item',
-        select: '-active -__v -ts -season',
-      })
-      .lean();
+    return (
+      this.model
+        .find(filter)
+        .select('-__v -ts -active -season')
+        // .populate({
+        //   path: 'needItems',
+        //   model: 'Item',
+        //   select: '-active -__v -ts -season',
+        // })
+        .lean()
+    );
+  }
+
+  async getLastActiveVersion() {
+    const item = await this.model
+      .findOne({ active: true })
+      .sort({ gameVersion: -1 });
+    return item?.gameVersion;
+  }
+
+  /** Record<riotId, Item> */
+  async getVersionItems(gameVersion: string): Promise<Record<string, Item>> {
+    if (!gameVersion) return {};
+
+    const found = await this.model.find({ gameVersion }).lean();
+    return found.reduce((acc, cur) => {
+      if (cur.riotId) acc[cur.riotId] = cur;
+      return acc;
+    }, {});
+  }
+
+  /** Record<riotId, Item> */
+  async getLastVersionItems(): Promise<Record<string, Item>> {
+    const lastVersion = await this.getLastActiveVersion();
+    if (!lastVersion) return {};
+
+    const found = await this.model.find({ gameVersion: lastVersion }).lean();
+    return found.reduce((acc, cur) => {
+      if (cur.riotId) acc[cur.riotId] = cur;
+      return acc;
+    }, {});
   }
 
   async checkItem(ver: string) {
@@ -38,8 +70,8 @@ export class ItemService {
   async upsertItems(items: Partial<Item>[]) {
     const operations = items.map((i) => ({
       updateOne: {
-        filter: { _id: i._id },
-        update: i,
+        filter: { riotId: i.riotId, gameVersion: i.gameVersion },
+        update: { $set: i },
         upsert: true,
       },
     }));
@@ -48,15 +80,13 @@ export class ItemService {
 
   async updateAllItems() {
     const items = await this.model.find({});
-    const newItems = items.map((i) => {
-      const obj = i.toObject();
-      return { ...obj, _id: new Types.ObjectId() }; // 새 _id 할당
-    });
-    // 새 도큐먼트 insert
-    await this.model.insertMany(newItems);
-    // 기존 도큐먼트 삭제
-    const ids = items.map((i) => i._id);
-    await this.model.deleteMany({ _id: { $in: ids } });
+    await this.model.updateMany({}, [
+      {
+        $set: {
+          id: null,
+        },
+      },
+    ]);
   }
 
   async getDetailById(id: string) {
@@ -72,7 +102,9 @@ export class ItemService {
   }
 
   async updateById(id: string, payload: Partial<Item>) {
-    return this.model.findByIdAndUpdate(id, payload, { new: true });
+    return this.model.findByIdAndUpdate(new Types.ObjectId(id), payload, {
+      new: true,
+    });
   }
 
   // itemId 배열을 받아 needItems 필드를 업데이트

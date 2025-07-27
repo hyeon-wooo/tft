@@ -48,14 +48,23 @@ class PatchContent {
 
 @Schema()
 export class PatchVersion {
-  @Prop({ type: Types.ObjectId })
+  @Prop({ type: Types.ObjectId, auto: true })
   _id: string;
 
   @Prop({ type: String, required: false })
   memo?: string;
 
+  // 패치버전 (14.8, 15.1 등 라이엇 패치노트에 적혀있는 버전)
   @Prop({ type: String })
   version: string;
+
+  // 게임버전. (15.14, 15.15 등 X.Y)
+  @Prop({ type: String, required: false })
+  gameVersion?: string;
+
+  // gameVersion와 일치하는 ddragon이 release 되면 해당 버전의 ddragon에서 데이터 fetch한 후 버전명 기입 (X.Y.Z)
+  @Prop({ type: String, nullable: true, default: null })
+  ddragonVersion: string | null;
 
   @Prop({ type: Number })
   releaseTs: number;

@@ -28,19 +28,9 @@ export class Champ {
   // 실제 챔피언인지 아니면 미니언이나 R-080T처럼 챔피언이 아닌지.
   isRealChamp: boolean;
 
-  // TODO: 이미지들 업로드 + image schema와 연결
-
   @Prop()
   // 원본 이미지 경로 (ddragon baseurl과 합쳐서 사용. 1:1비율이 아니라서 안쓸듯)
   originalImgPath: string;
-
-  @Prop({ type: String, required: false })
-  // 썸네일 이미지 경로 (128 x 128) (s3 baseurl과 합쳐서 사용)
-  imgPath?: string;
-
-  @Prop({ type: String, required: false })
-  // 썸네일 이미지 경로 (64 x 64) (s3 baseurl과 합쳐서 사용)
-  imgPath64?: string;
 
   @Prop({ index: true })
   // 시즌번호 (14, 15 등)

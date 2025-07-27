@@ -10,9 +10,8 @@ export class Item {
   @Prop({ type: Types.ObjectId })
   _id: string;
 
-  @Prop()
-  // 라이엇에서 지정하는 고유ID
-  id: string;
+  @Prop({ required: false })
+  riotId?: string;
 
   @Prop({ type: String, enum: EItemKind, default: EItemKind.UNKNOWN })
   kind: EItemKind;
@@ -52,13 +51,13 @@ export class Item {
   @Prop({ type: [String], required: false })
   effects?: string[];
 
-  // 조합에 필요한 아이템 ID 배열
-  @Prop({ type: [Types.ObjectId], ref: 'Item', required: false })
-  needItems?: Item[];
+  // 조합에 필요한 아이템들의 riot id 배열. 다음버전 아이템 정보를 자동 업데이트할 때 사용.
+  @Prop({ type: [String], required: false })
+  subItemRiotIds?: string[];
 
   @Prop({ index: true })
-  // tft 버전 (ddragon에서 tactician 불러올 때 사용한 버전)
-  ver: string;
+  // tft 버전 (ddragon에서 불러올 때 사용한 버전에서 X.Y 부분)
+  gameVersion: string;
 }
 
 export const ItemSchema = SchemaFactory.createForClass(Item);

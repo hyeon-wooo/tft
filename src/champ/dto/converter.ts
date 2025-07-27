@@ -1,4 +1,4 @@
-import { TraitDTO } from 'src/trait/trait.dto';
+import { TraitDTO } from 'src/trait/dto/trait.dto';
 import {
   ChampDetailDTO,
   ChampListItemDTO,
@@ -9,16 +9,17 @@ import { S3_OBJECT_BASE_URL } from 'src/lib/constant';
 import { getTraitIconUrl } from 'src/lib/util/riot.util';
 import { convertToItemDTO } from 'src/item/dto/conveter';
 import { convertImageToImageUrlDTO } from 'src/image/dto/converter';
+import { Trait } from 'src/trait/trait.schema';
 
 /** TraitDTO -> ChampTraitSummaryDTO */
 export const convertTraitToChampTraitSummary = (
-  trait: TraitDTO,
+  trait: Trait,
   lang?: 'ko',
 ): ChampTraitSummaryDTO => {
   return {
     _id: trait._id,
     name: lang === 'ko' ? trait.nameKo : trait.name,
-    url: getTraitIconUrl(trait.imgPath),
+    url: trait.url,
   };
 };
 

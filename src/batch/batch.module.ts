@@ -10,6 +10,7 @@ import { ItemModule } from 'src/item/item.module';
 import { SummonerModule } from 'src/summoner/summoner.module';
 import { RankingModule } from 'src/ranking/ranking.module';
 import { AugmentModule } from 'src/augment/augment.module';
+import { VersionModule } from 'src/version/version.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { AugmentModule } from 'src/augment/augment.module';
     SummonerModule,
     RankingModule,
     AugmentModule,
+    VersionModule,
   ],
   providers: [BatchService],
 })

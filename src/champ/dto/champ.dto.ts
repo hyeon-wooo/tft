@@ -8,7 +8,7 @@ import {
 } from 'class-validator';
 import { ImageUrlDTO } from 'src/image/dto/image.dto';
 import { ItemDTO } from 'src/item/dto/item.dto';
-import { TraitDTO } from 'src/trait/trait.dto';
+import { TraitDTO } from 'src/trait/dto/trait.dto';
 
 export class ChampCodeDTO {
   @ApiProperty({ description: '챔피언 코드' })

@@ -111,7 +111,9 @@ export class RiotService {
     }>(url);
     if (!res.success) return null;
 
-    return Object.values(res.data.data);
+    return Object.values(res.data.data).filter(
+      (t) => !t.id.includes('Tutorial'),
+    );
   }
 
   async getChampFromDdragon(version: string) {

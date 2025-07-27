@@ -94,13 +94,15 @@ export class ItemController {
     return sendSuccessRes(true);
   }
 
-  @Put('/:id/need-items')
+  @Put('/:id/subitem')
   @ApiOperation({ summary: '하위아이템 지정' })
   async updateItemNeedItems(
     @Param('id') id: string,
     @Body() body: UpdateItemNeedItemsBodyDTO,
   ) {
-    const res = await this.service.updateNeedItems(id, body.itemIds);
+    const res = await this.service.updateById(id, {
+      subItemRiotIds: body.riotIds,
+    });
 
     return sendSuccessRes(true);
   }

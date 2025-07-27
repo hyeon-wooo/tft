@@ -8,13 +8,8 @@ export const convertToAugmentDTO = (augment: Augment): AugmentDTO => {
     riotId: augment.riotId,
     name: augment.name,
     description: augment.description,
-    image: {
-      url: getAugmentIconUrl(augment.imgPath, augment.ver),
-      url256: null,
-      url128: null,
-      url64: null,
-    },
+    url: augment.url,
     color: augment.color,
-    ver: augment.ver,
+    gameVersion: augment.gameVersion,
   };
 };

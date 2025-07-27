@@ -10,12 +10,24 @@ export class AugmentService {
     private model: Model<AugmentDocument>,
   ) {}
 
-  async checkAugment(ver: string) {
-    return await this.model.exists({ ver });
+  async checkAugment(gameVersion: string) {
+    return await this.model.exists({ gameVersion });
   }
 
   async insertAugments(augments: Partial<Augment>[]) {
     return await this.model.insertMany(augments);
+  }
+
+  async upsertAugments(augments: Partial<Augment>[]) {
+    return await this.model.bulkWrite(
+      augments.map((a) => ({
+        updateOne: {
+          filter: { riotId: a.riotId, gameVersion: a.gameVersion },
+          update: { $set: a },
+          upsert: true,
+        },
+      })),
+    );
   }
 
   async getList(ver?: string) {

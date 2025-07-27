@@ -14,6 +14,7 @@ import { wait } from 'src/lib/util/common.util';
 import { TacticianService } from 'src/tactician/tactician.service';
 import { getTacticianIconUrl } from 'src/lib/util/riot.util';
 import { MatchParticipant } from './participant/match-participant.schema';
+import { VersionService } from 'src/version/version.service';
 
 @Injectable()
 export class MatchService {
@@ -24,6 +25,7 @@ export class MatchService {
     private participantService: MatchParticipantService,
     private riotService: RiotService,
     private tacticianService: TacticianService,
+    private versionService: VersionService,
   ) {}
 
   async count(filter: FilterQuery<MatchDocument>) {
@@ -179,14 +181,16 @@ export class MatchService {
 
       const participants: Partial<MatchParticipant>[] = [];
 
+      const gameVersion =
+        match.info.game_version.match(/Releases\/(\d+\.\d+)/)?.[1] ??
+        match.info.game_version; // "Linux Version 15.13.693.4876 (Jun 27 2025/14:33:16) [PUBLIC] <Releases/15.13>" 의 마지막 "15.13"
+
       const creating = new this.model({
         queueType: ERiotQueueIdMap[match.info.queue_id],
         ts: match.info.game_datetime,
         gameLength: Math.ceil(match.info.game_length),
         season: match.info.tft_set_number,
-        ver:
-          match.info.game_version.match(/Releases\/(\d+\.\d+)/)?.[1] ??
-          match.info.game_version, // "Linux Version 15.13.693.4876 (Jun 27 2025/14:33:16) [PUBLIC] <Releases/15.13>" 의 마지막 "15.13"
+        ver: gameVersion,
 
         participants: match.info.participants.map((p) => {
           // 랭겜 + 이번시즌 + 자기자신 + 1등 -> top1 += 1
@@ -200,7 +204,7 @@ export class MatchService {
           }
 
           const tactician = tacticians.find(
-            (t) => t._id === p.companion.item_ID,
+            (t) => t.riotId === p.companion.item_ID,
           );
 
           const traits = p.traits
@@ -219,6 +223,7 @@ export class MatchService {
             puuid: p.puuid,
             match: id,
             season: match.info.tft_set_number,
+            gameVersion,
             queue: ERiotQueueIdMap[match.info.queue_id],
             placement: p.placement,
             traits,
@@ -242,7 +247,7 @@ export class MatchService {
 
             tactician: {
               name: tactician?.name ?? '',
-              url: getTacticianIconUrl(tactician?.imgPath ?? ''),
+              url: tactician?.url ?? '',
             },
             traits,
             units: p.units.map((u) => {

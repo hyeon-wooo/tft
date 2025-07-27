@@ -24,12 +24,21 @@ export class VersionService {
     return this.model.findById(id).lean();
   }
 
+  async getLastVersion() {
+    return this.model.findOne().sort({ releaseTs: -1 }).lean();
+  }
+
   async updateById(id: string | Types.ObjectId, body: Partial<PatchVersion>) {
-    return this.model.findByIdAndUpdate(id, body);
+    return this.model.findByIdAndUpdate(new Types.ObjectId(id), body);
   }
 
   async create(body: Partial<PatchVersion>) {
-    await this.model.insertOne(body);
+    await this.model.create({ ...body, _id: new Types.ObjectId() });
     return;
+  }
+
+  getNextGameVersion(currentGameVersion: string) {
+    const [x, y] = currentGameVersion.split('.');
+    return `${x}.${Number(y) + 1}`;
   }
 }

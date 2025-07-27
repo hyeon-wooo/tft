@@ -20,17 +20,17 @@ export class Augment {
   @Prop({ type: String })
   description: string;
 
-  // 이미지 경로. ddragon baseurl과 합쳐서 사용
+  // 이미지 url
   @Prop({ type: String })
-  imgPath: string;
+  url: string;
 
   // 증강체 색상
   @Prop({ type: String, enum: EAugmentColor, default: EAugmentColor.SILVER })
   color: EAugmentColor;
 
-  // TFT패치버전
-  @Prop({ type: String })
-  ver: string;
+  @Prop({ index: true })
+  // tft 버전 (ddragon에서 불러올 때 사용한 버전에서 X.Y 부분)
+  gameVersion: string;
 }
 
 export const AugmentSchema = SchemaFactory.createForClass(Augment);

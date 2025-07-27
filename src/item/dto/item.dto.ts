@@ -11,7 +11,7 @@ export class ItemDTO {
     description:
       '아이템 ID (라이엇에서 지정하는 고유ID. 같은 아이템ID를 쓰더라도 버전에 따라 다른 아이템이 되는 경우가 있어서 _id와 별도로 사용.)',
   })
-  id: string;
+  riotId: string;
 
   @ApiProperty({
     description:
@@ -48,7 +48,7 @@ export class ItemDTO {
   // ts: number;
 
   @ApiProperty({ description: '버전' })
-  ver: string;
+  gameVersion: string;
 
   @ApiProperty({ description: '설명', type: [String], nullable: true })
   descriptions: string[] | null;
@@ -59,12 +59,19 @@ export class ItemDTO {
   @ApiProperty({ description: '이미지 URL', type: ImageUrlDTO, nullable: true })
   image: ImageUrlDTO | null;
 
+  // @ApiProperty({
+  //   description: '조합에 필요한 아이템 배열',
+  //   type: [ItemDTO],
+  //   nullable: true,
+  // })
+  // needItems: ItemDTO[] | null;
+
   @ApiProperty({
-    description: '조합에 필요한 아이템 배열',
-    type: [ItemDTO],
+    description: '하위아이템ID 배열',
+    type: [String],
     nullable: true,
   })
-  needItems: ItemDTO[] | null;
+  subItemRiotIds: string[] | null;
 }
 
 export class ItemListQueryDTO {
@@ -101,5 +108,5 @@ export class UpdateItemEffectsBodyDTO {
 export class UpdateItemNeedItemsBodyDTO {
   @ApiProperty({ description: '하위아이템 ID 배열' })
   @IsArray()
-  itemIds: string[];
+  riotIds: string[];
 }

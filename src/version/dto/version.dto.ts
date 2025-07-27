@@ -105,6 +105,10 @@ export class VersionCreateBodyDTO {
   @ApiProperty({ description: '증강체 패치 내용', type: [PatchContentDTO] })
   augmentPatches: PatchContentDTO[];
 }
+export class VersionUpdateBodyDTO extends VersionCreateBodyDTO {
+  @ApiPropertyOptional({ description: '게임버전' })
+  gameVersion?: string;
+}
 
 export class VersionActivateBodyDTO {
   @ApiProperty({ description: '활성화 여부' })

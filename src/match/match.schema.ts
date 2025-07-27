@@ -108,7 +108,7 @@ export class Match {
   participants: MatchParticipant[];
 
   // 해당 게임의 버전 (15.13.1, 14.18.1 등. major.minor까지만.)
-  @Prop({ type: String })
+  @Prop({ type: String, index: true })
   ver: string;
 
   //   // 게임 결과

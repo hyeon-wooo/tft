@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { VersionService } from './version.service';
 import {
@@ -7,6 +7,7 @@ import {
   VersionDetailResponseDTO,
   VersionListQueryDTO,
   VersionListResponseDTO,
+  VersionUpdateBodyDTO,
 } from './dto/version.dto';
 import { sendSuccessRes } from 'src/common/generateResponse';
 import { ApiCommonResponse } from 'src/common/common.dto';
@@ -45,9 +46,15 @@ export class VersionController {
   @ApiOperation({ summary: '버전 추가' })
   async createVersion(@Body() body: VersionCreateBodyDTO) {
     const { releaseDate, ...rest } = body;
+
+    const lastVersion = await this.service.getLastVersion();
+    let gameVersion = lastVersion?.gameVersion;
+    if (gameVersion) gameVersion = this.service.getNextGameVersion(gameVersion);
+
     await this.service.create({
       ...rest,
       releaseTs: new Date(releaseDate).getTime(),
+      gameVersion,
     });
 
     return sendSuccessRes(true);
@@ -60,6 +67,17 @@ export class VersionController {
   async activate(
     @Param('id') id: string,
     @Body() body: VersionActivateBodyDTO,
+  ) {
+    await this.service.updateById(id, body);
+
+    return sendSuccessRes(true);
+  }
+
+  @Put('/:id')
+  @ApiOperation({ summary: '버전 수정' })
+  async updateVersion(
+    @Param('id') id: string,
+    @Body() body: VersionUpdateBodyDTO,
   ) {
     await this.service.updateById(id, body);
 

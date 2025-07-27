@@ -30,7 +30,9 @@ export class MatchParticipant {
 
   @Prop({ type: Number })
   season: number;
-  @Prop({ type: String, enum: ERiotQueueType })
+  @Prop({ type: String, index: true })
+  gameVersion: string;
+  @Prop({ type: String, enum: ERiotQueueType, index: true })
   queue: ERiotQueueType;
   @Prop({ type: Number })
   placement: number;

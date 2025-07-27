@@ -25,6 +25,14 @@ import { SummonerService } from 'src/summoner/summoner.service';
 import { TacticianService } from 'src/tactician/tactician.service';
 import { TraitService } from 'src/trait/trait.service';
 import { AugmentService } from 'src/augment/augment.service';
+import { VersionService } from 'src/version/version.service';
+import { timeout } from 'rxjs';
+import {
+  getAugmentIconUrl,
+  getTacticianIconUrl,
+  getTraitIconUrl,
+} from 'src/lib/util/riot.util';
+import { Item } from 'src/item/item.schema';
 
 @Injectable()
 export class BatchService {
@@ -39,6 +47,7 @@ export class BatchService {
     private readonly itemService: ItemService,
     private readonly rankingService: RankingService,
     private readonly augmentService: AugmentService,
+    private readonly versionService: VersionService,
   ) {}
 
   // tft 버전 세팅
@@ -60,102 +69,95 @@ export class BatchService {
 
   // DB에 tacticion 세팅
   // @Timeout(3000)
-  async updateTactician() {
-    const setting = await this.settingService.getSetting();
-    if (!setting) return;
-
-    const ver = setting.currentTftVersion;
-
-    const isExist = await this.tacticianService.checkTactician(ver);
+  async updateTactician(gameVersion: string, ddragonVersion: string) {
+    const isExist = await this.tacticianService.checkTactician(gameVersion);
     if (isExist) {
       this.logger.verbose(
-        `[Tactician] ${ver} tactician 이미 세팅되어 있으므로 작업 중단`,
+        `[Tactician] ${ddragonVersion} tactician 이미 세팅되어 있으므로 작업 중단`,
       );
       return;
     }
 
-    const tacticianList = await this.riotService.getTacticianFromDdragon(ver);
+    const tacticianList =
+      await this.riotService.getTacticianFromDdragon(ddragonVersion);
     if (!tacticianList) return;
 
-    const ts = Date.now();
     const tacticians = tacticianList.map((t) => ({
-      _id: Number(t.id),
-      ver,
+      riotId: Number(t.id),
+      tier: Number(t.tier),
       name: t.name,
       nameKo: t.name,
-      imgPath: t.image.full,
-      ts,
+      url: getTacticianIconUrl(t.image.full, gameVersion),
+      gameVersion,
     }));
 
     await this.tacticianService.upsertTacticians(tacticians);
 
-    this.logger.verbose(`[Tactician] ${ver} tactician 세팅 완료`);
+    this.logger.verbose(`[Tactician] ${ddragonVersion} tactician 세팅 완료`);
   }
 
   // DB에 augment 세팅
   // @Timeout(2000)
-  async updateAugment() {
-    const setting = await this.settingService.getSetting();
-    if (!setting) return;
-
-    const ver = setting.currentTftVersion;
-
-    const isExist = await this.augmentService.checkAugment(ver);
+  async updateAugment(gameVersion: string, ddragonVersion: string) {
+    const isExist = await this.augmentService.checkAugment(gameVersion);
     if (isExist) {
       this.logger.verbose(
-        `[Augment] ${ver} augment 이미 세팅되어 있으므로 작업 중단`,
+        `[Augment] ${ddragonVersion} augment 이미 세팅되어 있으므로 작업 중단`,
       );
       return;
     }
 
-    const augmentList = await this.riotService.getAugmentFromDdragon(ver);
+    const augmentList =
+      await this.riotService.getAugmentFromDdragon(ddragonVersion);
     if (!augmentList) return;
 
     const augments = augmentList.map((t) => ({
-      id: t.id,
-      ver,
+      riotId: t.id,
+      gameVersion,
       name: t.name,
       description: t.description,
-      imgPath: t.image.full,
+      url: getAugmentIconUrl(t.image.full, gameVersion),
     }));
 
-    await this.augmentService.insertAugments(augments);
+    await this.augmentService.upsertAugments(augments);
 
-    this.logger.verbose(`[Augment] ${ver} augment 세팅 완료`);
+    this.logger.verbose(`[Augment] ${ddragonVersion} augment 세팅 완료`);
   }
 
   // DB에 trait 세팅
   // @Timeout(3000)
-  async updateTrait() {
-    const setting = await this.settingService.getSetting();
-    if (!setting) return;
-
-    const ver = setting.currentTftVersion;
-
-    const isExist = await this.traitService.checkTrait(ver);
+  async updateTrait(gameVersion: string, ddragonVersion: string) {
+    const isExist = await this.traitService.checkTrait(gameVersion);
     if (isExist) {
       this.logger.verbose(
-        `[Trait] ${ver} trait 이미 세팅되어 있으므로 작업 중단`,
+        `[Trait] ${ddragonVersion}버전 trait 이미 세팅되어 있으므로 작업 중단`,
       );
       return;
     }
 
-    const traitList = await this.riotService.getTraitFromDdragon(ver);
+    const previousVersionTraits =
+      await this.traitService.getLastVersionTraits();
+
+    const traitList =
+      await this.riotService.getTraitFromDdragon(ddragonVersion);
     if (!traitList) return;
 
     const ts = Date.now();
     const traits = traitList.map((t) => ({
-      _id: t.id,
-      ver,
+      riotId: t.id,
+      gameVersion,
       name: t.name,
       nameKo: t.name,
-      imgPath: t.image.full,
+      url: getTraitIconUrl(t.image.full, gameVersion),
+      descriptions: previousVersionTraits[t.id]?.descriptions ?? [],
+      effects: previousVersionTraits[t.id]?.effects ?? [],
+      championIds: previousVersionTraits[t.id]?.championIds ?? [],
       ts,
     }));
 
     await this.traitService.upsertTraits(traits);
 
-    this.logger.verbose(`[Trait] ${ver} trait 세팅 완료`);
+    this.logger.verbose(`[Trait] ${ddragonVersion}버전 trait 세팅 완료`);
   }
 
   // DB에 champion 세팅
@@ -197,7 +199,7 @@ export class BatchService {
         season: isNaN(seasonFromId) ? 0 : seasonFromId,
         isRealChamp,
         ts,
-        active: isRealChamp,
+        active: false,
       };
     });
 
@@ -208,44 +210,86 @@ export class BatchService {
 
   // DB에 item 세팅
   // @Timeout(3000)
-  async updateItem() {
-    const setting = await this.settingService.getSetting();
-    if (!setting) return;
-
-    const ver = setting.currentTftVersion;
-
-    const isExist = await this.itemService.checkItem(ver);
+  async updateItem(gameVersion: string, ddragonVersion: string) {
+    const isExist = await this.itemService.checkItem(gameVersion);
     if (isExist) {
       this.logger.verbose(
-        `[Item] ${ver}버전 아이템 이미 세팅되어 있으므로 작업 중단`,
+        `[Item] ${ddragonVersion}버전 아이템 이미 세팅되어 있으므로 작업 중단`,
       );
       return;
     }
 
-    const itemList = await this.riotService.getItemFromDdragon(ver);
+    this.logger.verbose(`[Item] ${ddragonVersion}버전 아이템 세팅 시작`);
+
+    let lastItems: Record<string, Item> = {};
+    const already = await this.itemService.getVersionItems(gameVersion);
+    if (already) lastItems = already;
+    else {
+      lastItems = await this.itemService.getLastVersionItems();
+    }
+
+    const itemList = await this.riotService.getItemFromDdragon(ddragonVersion);
     if (!itemList) return;
 
     const ts = Date.now();
     const items = itemList.map((c) => {
-      const seasonFromId = Number(c.id.split('_')[0].replace('TFT', ''));
-      let kind: EItemKind = EItemKind.UNKNOWN;
-      if (c.name.endsWith('상징')) kind = EItemKind.SYMBOL;
+      const lastVersionItem = lastItems[c.id];
+
+      let kind: EItemKind;
+      if (lastVersionItem) kind = lastVersionItem.kind;
+      else {
+        if (c.name.endsWith('상징')) kind = EItemKind.SYMBOL;
+        else kind = EItemKind.UNKNOWN;
+      }
 
       return {
-        id: c.id,
-        ver,
+        riotId: c.id,
+        gameVersion,
         kind,
         name: c.name,
         nameKo: c.name,
         originalImgPath: c.image.full,
-        season: isNaN(seasonFromId) ? 0 : seasonFromId,
         ts,
+        descriptions: lastVersionItem?.descriptions ?? [],
+        effects: lastVersionItem?.effects ?? [],
+        subItemRiotIds: lastVersionItem?.subItemRiotIds ?? [],
       };
     });
 
-    await this.itemService.insertMany(items);
+    await this.itemService.upsertItems(items);
 
-    this.logger.verbose(`[Item] ${ver} item 세팅 완료`);
+    this.logger.verbose(`[Item] ${ddragonVersion} item 세팅 완료`);
+  }
+
+  // 매시 1분,31분 10초마다 새버전 감지
+  @Cron('10 1/30 * * * *')
+  async refreshVersion() {
+    const lastVersion = await this.versionService.getLastVersion();
+    if (!lastVersion?.gameVersion) return;
+
+    const ver = lastVersion.gameVersion; // 15.14
+
+    const lastestDDragonVersion = await this.riotService.getLatestTftVersion();
+    if (!lastestDDragonVersion) return;
+    if (!lastestDDragonVersion.startsWith(ver)) return;
+
+    if (lastVersion.ddragonVersion === lastestDDragonVersion) return;
+
+    // DEBUG: 특정 버전 밀어넣을때 위 코드들 주석하고 아래 코드 주석해제
+    // const ver = '15.13';
+    // const lastestDDragonVersion = '15.13.1';
+
+    // tactician, item, trait, augment 업데이트
+
+    await this.updateItem(ver, lastestDDragonVersion);
+    await this.updateTrait(ver, lastestDDragonVersion);
+    await this.updateTactician(ver, lastestDDragonVersion);
+    await this.updateAugment(ver, lastestDDragonVersion);
+
+    // 다 update하면 patchversion에도 ddragonVersion 저장
+    await this.versionService.updateById(lastVersion._id, {
+      ddragonVersion: lastestDDragonVersion,
+    });
   }
 
   // 전 티어 구간 유저 정보 최신화

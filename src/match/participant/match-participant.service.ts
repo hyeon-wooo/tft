@@ -8,11 +8,13 @@ import { FilterQuery, Model } from 'mongoose';
 import { Match } from '../match.schema';
 import { Item } from 'src/item/item.schema';
 import { ERiotQueueType } from 'src/riot/riot.enum';
+import { VersionService } from 'src/version/version.service';
 
 @Injectable()
 export class MatchParticipantService {
   constructor(
     @InjectModel(MatchParticipant.name) private model: Model<MatchParticipant>,
+    private versionService: VersionService,
   ) {}
 
   async create(
@@ -37,10 +39,15 @@ export class MatchParticipantService {
       queue?: ERiotQueueType;
     },
   ): Promise<Match[]> {
-    const filter: FilterQuery<MatchParticipantDocument> = { puuid };
-    if (options.queue) {
-      filter.queue = options.queue;
-    }
+    const gameVersions = (await this.versionService.getList()).map(
+      (v) => v.gameVersion,
+    );
+
+    const filter: FilterQuery<MatchParticipantDocument> = {
+      puuid,
+      gameVersion: { $in: gameVersions },
+    };
+    if (options.queue) filter.queue = options.queue;
 
     const found = await this.model
       .find(filter)

@@ -1,13 +1,16 @@
 import { Prop, SchemaFactory, Schema } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, Types } from 'mongoose';
 
 export type TacticianDocument = HydratedDocument<Tactician>;
 
 @Schema()
 export class Tactician {
-  @Prop({ type: Number })
-  // 라이엇에서 지정하는 고유ID
+  @Prop({ type: Types.ObjectId })
   _id: number;
+
+  @Prop()
+  // 라이엇에서 지정하는 고유ID
+  riotId: number;
 
   @Prop()
   // 기본 이름. 지정한 언어가 없거나, 원하는 언어에 대응하는 필드가 없는 경우 사용.
@@ -18,16 +21,16 @@ export class Tactician {
   nameKo: string;
 
   @Prop()
-  // 이미지 경로 (ddragon baseurl과 합쳐서 사용)
-  imgPath: string;
+  // 이미지 url
+  url: string;
+
+  @Prop({ type: Number })
+  // 라이엇에서 지정한 등급
+  tier: number;
 
   @Prop({ index: true })
-  // tft 버전 (ddragon에서 tactician 불러올 때 사용한 버전)
-  ver: string;
-
-  @Prop()
-  // db에 저장한 시간 (ms timestamp)
-  ts: number;
+  // tft 버전 (ddragon에서 불러올 때 사용한 버전에서 X.Y 부분)
+  gameVersion: string;
 }
 
 export const TacticianSchema = SchemaFactory.createForClass(Tactician);
