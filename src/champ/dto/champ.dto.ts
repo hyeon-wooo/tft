@@ -78,7 +78,7 @@ export class ChampSkillBodyDTO extends OmitType(ChampSkillDTO, [
 }
 
 export class ChampRecommendItemDTO {
-  @ApiProperty({ description: '아이템 배열' })
+  @ApiProperty({ description: '아이템 배열', type: [ItemDTO] })
   items: ItemDTO[];
 
   @ApiProperty({ description: '평균순위' })

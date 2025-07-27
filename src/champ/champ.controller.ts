@@ -4,6 +4,7 @@ import {
   ApiBody,
   ApiExtraModels,
   ApiOperation,
+  ApiParam,
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
@@ -71,6 +72,7 @@ export class ChampController {
 
   @Get('/:id')
   @ApiOperation({ summary: '챔피언 상세 정보 조회' })
+  @ApiParam({ name: 'id', description: '챔피언 ID (_id)' })
   @ApiCommonResponse('GET', ChampDetailDTO)
   async getDetailById(@Param('id') id: string) {
     const found = await this.service.getDetailById(id);
@@ -81,6 +83,7 @@ export class ChampController {
 
   @Post('/:id/activate')
   @ApiOperation({ summary: '챔피언 활성화' })
+  @ApiParam({ name: 'id', description: '챔피언 ID (_id)' })
   @ApiCommonResponse('POST', ActivateResopnseDTO)
   async updateChampActive(
     @Param('id') id: string,
@@ -96,6 +99,7 @@ export class ChampController {
     summary: '챔피언에 이미지 지정',
     description: '업로드한 이미지의 ID를 인자로 넘겨야함',
   })
+  @ApiParam({ name: 'id', description: '챔피언 ID (_id)' })
   @ApiCommonResponse('PUT', Boolean)
   async connectImageToChamp(
     @Param('id') id: string,
@@ -111,6 +115,7 @@ export class ChampController {
     summary: '챔피언 코드번호 수정',
     description: '코드번호: 팀코드의 요소가 되는 챔피언별 고유코드.',
   })
+  @ApiParam({ name: 'id', description: '챔피언 ID (_id)' })
   @ApiCommonResponse('PUT', Boolean)
   async updateChampCode(@Param('id') id: string, @Body() body: ChampCodeDTO) {
     await this.service.updateById(id, { code: body.code });
@@ -122,6 +127,7 @@ export class ChampController {
   @ApiOperation({
     summary: '챔피언 능력치 수정',
   })
+  @ApiParam({ name: 'id', description: '챔피언 ID (_id)' })
   @ApiCommonResponse('PUT', Boolean)
   async updateChampStat(@Param('id') id: string, @Body() body: ChampStatDTO) {
     await this.service.updateById(id, { stat: body });
@@ -133,6 +139,7 @@ export class ChampController {
   @ApiOperation({
     summary: '챔피언 스킬 수정',
   })
+  @ApiParam({ name: 'id', description: '챔피언 ID (_id)' })
   @ApiCommonResponse('PUT', Boolean)
   async updateChampSkill(
     @Param('id') id: string,
@@ -152,6 +159,7 @@ export class ChampController {
   @ApiOperation({
     summary: '챔피언에 특성(시너지) 지정',
   })
+  @ApiParam({ name: 'id', description: '챔피언 ID (_id)' })
   @ApiCommonResponse('PUT', Boolean)
   async connectTraitsToChamp(
     @Param('id') id: string,
@@ -166,6 +174,7 @@ export class ChampController {
   @ApiOperation({
     summary: '챔피언에 추천 아이템 빌드 지정',
   })
+  @ApiParam({ name: 'id', description: '챔피언 ID (_id)' })
   @ApiCommonResponse('PUT', Boolean)
   async connectRecommendItemsToChamp(
     @Param('id') id: string,

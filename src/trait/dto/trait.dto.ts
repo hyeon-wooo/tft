@@ -54,7 +54,7 @@ export class TraitUpdateChampionBodyDTO {
 }
 
 export class TraitUpdateEffectsBodyDTO {
-  @ApiProperty({ description: '효과 배열' })
+  @ApiProperty({ description: '효과 배열', type: [TraitEffectDTO] })
   effects: TraitEffectDTO[];
 }
 
