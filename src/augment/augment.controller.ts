@@ -60,7 +60,7 @@ export class AugmentController {
     return sendSuccessRes(convertToAugmentDTO(found));
   }
 
-  @Put('/:id/name')
+  @Patch('/:id/name')
   @ApiOperation({ summary: '증강체 이름 변경' })
   @ApiCommonResponse('PUT', Boolean)
   async updateAugmentName(
@@ -72,7 +72,7 @@ export class AugmentController {
     return sendSuccessRes(true);
   }
 
-  @Put('/:id/description')
+  @Patch('/:id/description')
   @ApiOperation({ summary: '증강체 설명 변경' })
   @ApiCommonResponse('PUT', Boolean)
   async updateAugmentDescription(
@@ -84,7 +84,7 @@ export class AugmentController {
     return sendSuccessRes(true);
   }
 
-  @Put('/:id/color')
+  @Patch('/:id/color')
   @ApiOperation({ summary: '증강체 색상 변경' })
   @ApiCommonResponse('PUT', Boolean)
   async updateAugmentColor(
