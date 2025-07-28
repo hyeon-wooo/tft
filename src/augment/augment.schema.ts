@@ -1,11 +1,12 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
 import { EAugmentColor } from './augment.enum';
+import { DefaultDocument } from 'src/common/default.schema';
 
 export type AugmentDocument = HydratedDocument<Augment>;
 
 @Schema()
-export class Augment {
+export class Augment extends DefaultDocument {
   @Prop({ type: Types.ObjectId })
   _id: Types.ObjectId;
 
@@ -31,6 +32,9 @@ export class Augment {
   @Prop({ index: true })
   // tft 버전 (ddragon에서 불러올 때 사용한 버전에서 X.Y 부분)
   gameVersion: string;
+
+  @Prop({ type: Boolean, default: true })
+  active: boolean;
 }
 
 export const AugmentSchema = SchemaFactory.createForClass(Augment);

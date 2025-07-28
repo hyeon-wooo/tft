@@ -5,15 +5,27 @@ export class DefaultObjectService<T> {
   constructor(protected model: Model<T>) {}
 
   async create(data: Partial<Omit<T, '_id'>>): Promise<T> {
-    return this.model.insertOne(data);
+    return this.model.insertOne({ ...data, _id: new Types.ObjectId() });
   }
   async createMany(data: Omit<T, '_id'>[]): Promise<T[]> {
-    return this.model.insertMany(data, { ordered: false }) as Promise<T[]>;
+    return this.model.insertMany(
+      data.map((d) => ({ ...d, _id: new Types.ObjectId() })),
+      { ordered: false },
+    ) as Promise<T[]>;
   }
   async count(filter: FilterQuery<T>) {
     return this.model.countDocuments(filter);
   }
 
+  async findOne(options: { filter?: FilterQuery<T>; exclude?: (keyof T)[] }) {
+    const { filter, exclude } = options;
+    const query = this.model.findOne(filter ?? {});
+    if (exclude?.length) {
+      const select = `-${exclude.join(' -')}`;
+      query.select(select);
+    }
+    return query.lean() as Promise<T | null>;
+  }
   async findMany(options: {
     filter?: FilterQuery<T>;
     exclude?: (keyof T)[];

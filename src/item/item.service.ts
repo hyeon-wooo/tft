@@ -10,10 +10,10 @@ export class ItemService extends DefaultObjectService<Item> {
     super(model);
   }
 
-  async getAll(options?: { season?: number; active?: boolean }) {
+  async getAll(options?: { gameVersion?: string; active?: boolean }) {
     const filter: FilterQuery<Item> = {};
     if (options) {
-      if (options.season) filter.season = options.season;
+      if (options.gameVersion) filter.gameVersion = options.gameVersion;
 
       if (typeof options.active === 'boolean') filter.active = options.active;
     }
@@ -21,7 +21,7 @@ export class ItemService extends DefaultObjectService<Item> {
     return (
       this.model
         .find(filter)
-        .select('-__v -ts -active -season')
+        .select('-__v -ts -active -gameVersion')
         // .populate({
         //   path: 'needItems',
         //   model: 'Item',

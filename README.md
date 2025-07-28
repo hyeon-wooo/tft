@@ -24,3 +24,4 @@
 (6) 관리자에서 덱의 패치버전 수정 -> 필요에 따라 덱 내용을 수정하거나 프론트단에 안보이도록 비활성화.
 
 - 챔피언은 시즌이 바뀔 때만 batch service의 updateChamp 실행 -> 이미지 업로드 -> 관리자에서 능력치 입력 및 활성화
+- 새 시즌이 나오면 patchversion document insert 이후 season document도 insert 필요.

@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional, OmitType } from '@nestjs/swagger';
 import { EItemKind } from '../item.enum';
 import { ImageUrlDTO } from 'src/image/dto/image.dto';
-import { IsArray, IsNumber, IsOptional } from 'class-validator';
+import { IsArray, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class ItemDTO {
   @ApiProperty({ description: '아이템 ID (db에서 관리하는 고유ID)' })
@@ -75,10 +75,12 @@ export class ItemDTO {
 }
 
 export class ItemListQueryDTO {
-  @ApiPropertyOptional({ description: '시즌' })
-  @IsNumber()
+  @ApiPropertyOptional({
+    description: '게임버전. 기본값=현재 시스템에 반영된 최신 게임버전',
+  })
+  @IsString()
   @IsOptional()
-  season?: number;
+  gameVersion?: string;
 
   @ApiPropertyOptional({ description: '활성화 여부. y|n' })
   @IsOptional()

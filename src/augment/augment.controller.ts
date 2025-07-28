@@ -22,22 +22,27 @@ import { convertToAugmentDTO } from './dto/converter';
 import { EAugmentColor } from './augment.enum';
 import { ConfigService } from '@nestjs/config';
 import { ApiCommonResponse } from 'src/common/common.dto';
+import { VersionService } from 'src/version/version.service';
 
 @Controller('augment')
 @ApiTags('augment; 증강체')
 export class AugmentController {
   constructor(
     private readonly service: AugmentService,
-    private readonly configService: ConfigService,
+    private readonly versionService: VersionService,
   ) {}
 
   @Get('/')
-  @ApiOperation({ summary: '모든 증강체 조회' })
+  @ApiOperation({ summary: '증강체 목록 조회' })
   @ApiCommonResponse('GET', AugmentListResponseDTO)
   async getAugments(@Query() query: AugmentListQueryDTO) {
-    const found = await this.service.getList(
-      query.version ?? this.configService.get('CURRENT_TFT_VERSION'),
-    );
+    const lastGameVersion = await this.versionService.getLastGameVersion();
+    const gameVersion = query.gameVersion ?? lastGameVersion;
+    const found = await this.service.findMany({
+      filter: {
+        gameVersion,
+      },
+    });
 
     return sendSuccessRes({
       list: found.map(convertToAugmentDTO),

@@ -2,8 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Deck, DeckDocument } from './deck.schema';
 import { Model } from 'mongoose';
+import { DefaultObjectService } from 'src/common/default.service';
 
 @Injectable()
-export class DeckService {
-  constructor(@InjectModel(Deck.name) private model: Model<DeckDocument>) {}
+export class DeckService extends DefaultObjectService<Deck> {
+  constructor(@InjectModel(Deck.name) model: Model<Deck>) {
+    super(model);
+  }
 }

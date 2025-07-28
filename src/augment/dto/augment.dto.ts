@@ -26,8 +26,10 @@ export class AugmentDTO {
 }
 
 export class AugmentListQueryDTO {
-  @ApiPropertyOptional({ description: 'TFT패치버전. 기본값=현재 패치버전' })
-  version?: string;
+  @ApiPropertyOptional({
+    description: 'TFT게임버전. 기본값=현재 시스템에 반영된 최신 게임버전',
+  })
+  gameVersion?: string;
 }
 export class AugmentListResponseDTO {
   @ApiProperty({ description: '증강체 목록', type: [AugmentDTO] })

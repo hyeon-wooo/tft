@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsString } from 'class-validator';
+import { ChampDTO } from 'src/champ/dto/champ.dto';
 
 class TraitEffectDTO {
   @ApiProperty({ description: '챔피언 수' })

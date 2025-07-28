@@ -13,6 +13,7 @@ import { SettingService } from 'src/setting/setting.service';
 import {
   ChampCodeDTO,
   ChampDetailDTO,
+  ChampDetailResponseDTO,
   ChampListItemDTO,
   ChampListQueryDTO,
   ChampSkillBodyDTO,
@@ -27,6 +28,9 @@ import {
   ApiCommonResponse,
 } from 'src/common/common.dto';
 import { convertToChampDetail, convertToChampListItem } from './dto/converter';
+import { VersionService } from 'src/version/version.service';
+import { DeckService } from 'src/deck/deck.service';
+import { convertToDeckListItem } from 'src/deck/dto/converter';
 
 @Controller('champ')
 @ApiTags('champ; 챔피언')
@@ -34,6 +38,8 @@ export class ChampController {
   constructor(
     private readonly service: ChampService,
     private readonly settingService: SettingService,
+    private readonly versionService: VersionService,
+    private readonly deckService: DeckService,
   ) {}
 
   @Get('/')
@@ -44,9 +50,9 @@ export class ChampController {
   // @ApiExtraModels()
   @ApiCommonResponse('GET', ChampListItemDTO)
   async getAll(@Query() query: ChampListQueryDTO) {
-    const setting = await this.settingService.getSetting();
+    const lastSeason = await this.versionService.getLastSeason();
 
-    const season = query.season ?? setting.currentSeason ?? 14;
+    const season = query.season ?? lastSeason;
     const isRealChamp = !query.isRealChamp
       ? undefined
       : query.isRealChamp === 'y'
@@ -73,12 +79,21 @@ export class ChampController {
   @Get('/:id')
   @ApiOperation({ summary: '챔피언 상세 정보 조회' })
   @ApiParam({ name: 'id', description: '챔피언 ID (_id)' })
-  @ApiCommonResponse('GET', ChampDetailDTO)
+  @ApiCommonResponse('GET', ChampDetailResponseDTO)
   async getDetailById(@Param('id') id: string) {
     const found = await this.service.getDetailById(id);
     if (!found) return sendFailRes('존재하지 않는 챔피언입니다.');
 
-    return sendSuccessRes({ champ: convertToChampDetail(found, 'ko') });
+    const decks = await this.deckService.findMany({
+      filter: {
+        allChampionIds: id,
+      },
+    });
+
+    return sendSuccessRes({
+      champ: convertToChampDetail(found, 'ko'),
+      decks: decks.map(convertToDeckListItem),
+    });
   }
 
   @Post('/:id/activate')

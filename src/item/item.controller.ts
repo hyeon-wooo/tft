@@ -17,24 +17,25 @@ import {
 } from './dto/item.dto';
 import { convertToItemDTO } from './dto/conveter';
 import { SettingService } from 'src/setting/setting.service';
+import { VersionService } from 'src/version/version.service';
 
 @Controller('item')
 @ApiTags('item; 아이템')
 export class ItemController {
   constructor(
     private readonly service: ItemService,
-    private readonly settingService: SettingService,
+    private readonly versionService: VersionService,
   ) {}
 
   @Get('/')
   @ApiOperation({
-    summary: '모든 아이템 조회',
-    description:
-      '프론트 단에서 호출 시 active=y 필수로 전달. 모든 아이템이 최근시즌에 속하지는 않으므로 season은 가급적 전달하지 말 것.',
+    summary: '아이템 목록 조회',
+    description: '프론트 단에서 호출 시 active=y 필수로 전달',
   })
   @ApiCommonResponse('GET', ItemListResponseDTO)
   async getList(@Query() query: ItemListQueryDTO) {
-    const season = query.season;
+    const lastGameVersion = await this.versionService.getLastGameVersion();
+    const gameVersion = query.gameVersion ?? lastGameVersion;
     const active = !query.active
       ? undefined
       : query.active === 'y'
@@ -42,7 +43,7 @@ export class ItemController {
         : false;
 
     const all = await this.service.getAll({
-      season,
+      gameVersion,
       active,
     });
     return sendSuccessRes({ list: all.map(convertToItemDTO) });

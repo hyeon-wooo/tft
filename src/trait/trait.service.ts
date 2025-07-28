@@ -16,10 +16,10 @@ export class TraitService extends DefaultObjectService<Trait> {
   }
 
   async getLastActiveVersion() {
-    const item = await this.model
+    const trait = await this.model
       .findOne({ active: true })
       .sort({ gameVersion: -1 });
-    return item?.gameVersion;
+    return trait?.gameVersion;
   }
 
   async upsertTraits(traits: Partial<Trait>[]) {

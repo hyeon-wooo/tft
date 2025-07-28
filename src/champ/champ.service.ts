@@ -3,10 +3,19 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Champ, ChampDocument } from './champ.schema';
 import { FilterQuery, Model, Types } from 'mongoose';
 import { ConnectRecommendItemsToChampItemDTO } from './dto/champ.dto';
+import { DefaultObjectService } from 'src/common/default.service';
 
 @Injectable()
 export class ChampService {
-  constructor(@InjectModel(Champ.name) private model: Model<ChampDocument>) {}
+  constructor(@InjectModel(Champ.name) private model: Model<Champ>) {}
+
+  async findMany(options?: {
+    filter?: FilterQuery<ChampDocument>;
+    select?: string;
+    populate?: string;
+  }) {
+    return this.model.find(options?.filter ?? {}).lean();
+  }
 
   async getAll(options?: {
     season?: number;

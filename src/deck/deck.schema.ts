@@ -1,5 +1,6 @@
 import { Prop, SchemaFactory, Schema } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
+import { DefaultDocument } from 'src/common/default.schema';
 import { ERiotTier } from 'src/riot/riot.enum';
 
 export type DeckDocument = HydratedDocument<Deck>;
@@ -13,6 +14,7 @@ class DeckChampion {
   @Prop({ type: String })
   championId: string;
 
+  @Prop({ type: Number })
   star: number;
 
   @Prop({ type: [String] })
@@ -20,7 +22,10 @@ class DeckChampion {
 }
 
 class DeckLevelInfo {
+  @Prop({ type: Number })
   level: number;
+
+  @Prop({ type: [DeckChampion] })
   champions: DeckChampion[];
 }
 
@@ -51,10 +56,21 @@ class DeckCoreChampion {
   alternativeItemIds: string[];
 }
 
+class DeckShowingTrait {
+  // Trait.riotId
+  @Prop({ type: String })
+  traitId: string;
+  @Prop({ type: Number })
+  count: number;
+}
+
 @Schema()
-export class Deck {
+export class Deck extends DefaultDocument {
   @Prop({ type: Types.ObjectId })
-  _id: string;
+  _id: Types.ObjectId;
+
+  @Prop({ type: String })
+  name: string;
 
   // 레벨별 챔피언/아이템 배치
   @Prop({ type: [DeckLevelInfo] })
@@ -63,6 +79,9 @@ export class Deck {
   // 목록에 보여줄 챔피언/아이템 배치. info배열에서 level9 우선, 없으면 가장 높은 level의 info. (level10은 있어도 지정하지않음)
   @Prop({ type: DeckLevelInfo })
   showingInfo: DeckLevelInfo;
+
+  @Prop({ type: [DeckShowingTrait], default: [] })
+  showingTraits: DeckShowingTrait[];
 
   // 추천 레벨업 타이밍
   @Prop({ type: [Object] })
@@ -82,7 +101,7 @@ export class Deck {
 
   // 포함된 아이템ID (Item.riotId). 필터용.
   @Prop({ type: [String] })
-  allItemRiodIds: string[];
+  allItemRiotIds: string[];
 
   // 티어별 승률 등의 통계
   @Prop({ type: [DeckStats], default: [] })
@@ -93,6 +112,9 @@ export class Deck {
 
   @Prop({ type: String })
   gameVersion: string;
+
+  @Prop({ type: String })
+  teamCode: string;
 }
 
 export const DeckSchema = SchemaFactory.createForClass(Deck);

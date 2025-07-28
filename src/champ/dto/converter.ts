@@ -28,7 +28,7 @@ export const convertToChampListItem = (
   champ: Champ,
   lang?: 'ko',
 ): ChampListItemDTO => {
-  const { nameKo, ...rest } = champ;
+  const { nameKo, originalImgPath, ...rest } = champ;
   return {
     ...rest,
     code: champ.code ?? '000',

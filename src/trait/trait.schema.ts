@@ -1,5 +1,6 @@
 import { Prop, SchemaFactory, Schema } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
+import { Champ } from 'src/champ/champ.schema';
 import { DefaultDocument } from 'src/common/default.schema';
 
 export type TraitDocument = HydratedDocument<Trait>;

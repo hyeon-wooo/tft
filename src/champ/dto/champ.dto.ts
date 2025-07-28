@@ -6,6 +6,7 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
+import { DeckListItemDTO } from 'src/deck/dto/deck.dto';
 import { ImageUrlDTO } from 'src/image/dto/image.dto';
 import { ItemDTO } from 'src/item/dto/item.dto';
 import { TraitDTO } from 'src/trait/dto/trait.dto';
@@ -185,6 +186,7 @@ export class ChampListItemDTO extends OmitType(ChampDTO, [
   'active',
   'season',
   'nameKo',
+  'originalImgPath',
 ]) {
   @ApiProperty({
     description: '챔피언이 속한 특성(시너지)',
@@ -205,6 +207,16 @@ export class ChampDetailDTO extends OmitType(ChampDTO, [
     nullable: true,
   })
   traits: ChampTraitSummaryDTO[] | null;
+}
+export class ChampDetailResponseDTO {
+  @ApiProperty({ description: '챔피언 상세 정보', type: ChampDetailDTO })
+  champ: ChampDetailDTO;
+
+  @ApiProperty({
+    description: '해당 챔피언이 포함된 덱 목록',
+    type: [DeckListItemDTO],
+  })
+  decks: DeckListItemDTO[];
 }
 
 export class ChampListQueryDTO {

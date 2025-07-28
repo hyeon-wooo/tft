@@ -33,6 +33,8 @@ import {
   getTraitIconUrl,
 } from 'src/lib/util/riot.util';
 import { Item } from 'src/item/item.schema';
+import { Augment } from 'src/augment/augment.schema';
+import { EAugmentColor } from 'src/augment/augment.enum';
 
 @Injectable()
 export class BatchService {
@@ -111,12 +113,17 @@ export class BatchService {
       await this.riotService.getAugmentFromDdragon(ddragonVersion);
     if (!augmentList) return;
 
+    const lastAugments: Record<string, Augment> =
+      await this.augmentService.getLastVersionAugments();
+
     const augments = augmentList.map((t) => ({
       riotId: t.id,
       gameVersion,
       name: t.name,
       description: t.description,
       url: getAugmentIconUrl(t.image.full, gameVersion),
+      color: lastAugments[t.id]?.color ?? EAugmentColor.SILVER,
+      active: lastAugments[t.id]?.active ?? true,
     }));
 
     await this.augmentService.upsertAugments(augments);

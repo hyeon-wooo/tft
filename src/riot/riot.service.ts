@@ -151,7 +151,9 @@ export class RiotService {
     }>(url);
     if (!res.success) return null;
 
-    return Object.values(res.data.data);
+    return Object.values(res.data.data).filter(
+      (a) => !a.id.includes('Tutorial'),
+    );
   }
 
   /** puuid 조회
