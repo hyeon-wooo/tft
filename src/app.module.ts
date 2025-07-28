@@ -17,6 +17,8 @@ import { MatchModule } from './match/match.module';
 import { VersionModule } from './version/version.module';
 import { DeckModule } from './deck/deck.module';
 import { AugmentModule } from './augment/augment.module';
+import { PatchnoteModule } from './patchnote/patchnote.module';
+import { SeasonModule } from './season/season.module';
 
 @Module({
   imports: [
@@ -49,6 +51,8 @@ import { AugmentModule } from './augment/augment.module';
     VersionModule,
     DeckModule,
     AugmentModule,
+    PatchnoteModule,
+    SeasonModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -31,6 +31,7 @@ import { convertToChampDetail, convertToChampListItem } from './dto/converter';
 import { VersionService } from 'src/version/version.service';
 import { DeckService } from 'src/deck/deck.service';
 import { convertToDeckListItem } from 'src/deck/dto/converter';
+import { SeasonService } from 'src/season/season.service';
 
 @Controller('champ')
 @ApiTags('champ; 챔피언')
@@ -40,6 +41,7 @@ export class ChampController {
     private readonly settingService: SettingService,
     private readonly versionService: VersionService,
     private readonly deckService: DeckService,
+    private readonly seasonService: SeasonService,
   ) {}
 
   @Get('/')
@@ -50,7 +52,8 @@ export class ChampController {
   // @ApiExtraModels()
   @ApiCommonResponse('GET', ChampListItemDTO)
   async getAll(@Query() query: ChampListQueryDTO) {
-    const lastSeason = await this.versionService.getLastSeason();
+    const lastSeason =
+      (await this.versionService.getLastVersion())?.season ?? 14;
 
     const season = query.season ?? lastSeason;
     const isRealChamp = !query.isRealChamp

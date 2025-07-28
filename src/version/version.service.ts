@@ -3,14 +3,12 @@ import { InjectModel } from '@nestjs/mongoose';
 import { PatchVersion } from './version.schema';
 import { FilterQuery, Model, Types } from 'mongoose';
 import { DefaultObjectService } from 'src/common/default.service';
-import { SeasonService } from './season/season.service';
 
 @Injectable()
 export class VersionService extends DefaultObjectService<PatchVersion> {
   constructor(
     @InjectModel(PatchVersion.name)
     model: Model<PatchVersion>,
-    private seasonService: SeasonService,
   ) {
     super(model);
   }
@@ -20,14 +18,7 @@ export class VersionService extends DefaultObjectService<PatchVersion> {
   async getList(filter?: FilterQuery<PatchVersion>) {
     return this.findManyQuery({
       filter,
-      exclude: [
-        '__v',
-        'systemPatches',
-        'championPatches',
-        'itemPatches',
-        'traitPatches',
-        'augmentPatches',
-      ],
+      exclude: ['__v'],
     })
       .sort({ releaseTs: -1 })
       .lean();
@@ -57,16 +48,6 @@ export class VersionService extends DefaultObjectService<PatchVersion> {
       .lean();
 
     return lastVersion;
-  }
-
-  async getLastSeason() {
-    const lastGameVersion = await this.getLastGameVersion();
-    const lastSeason = await this.seasonService.findOne({
-      filter: {
-        releaseGameVersion: lastGameVersion,
-      },
-    });
-    return lastSeason?.season ?? 14;
   }
 
   getNextGameVersion(currentGameVersion: string) {

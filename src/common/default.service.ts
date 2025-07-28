@@ -31,9 +31,11 @@ export class DefaultObjectService<T> {
     exclude?: (keyof T)[];
     skip?: number;
     limit?: number;
+    sort?: Record<string, 1 | -1>;
   }): Promise<T[]> {
-    const { filter, exclude, skip, limit } = options;
+    const { filter, exclude, skip, limit, sort } = options;
     const query = this.model.find(filter ?? {});
+    if (sort) query.sort(sort);
     if (exclude?.length) {
       const select = `-${exclude.join(' -')}`;
       query.select(select);
@@ -47,9 +49,11 @@ export class DefaultObjectService<T> {
     exclude?: (keyof T)[];
     skip?: number;
     limit?: number;
+    sort?: Record<string, 1 | -1>;
   }) {
-    const { filter, exclude, skip, limit } = options;
+    const { filter, exclude, skip, limit, sort } = options;
     const query = this.model.find(filter ?? {});
+    if (sort) query.sort(sort);
     if (exclude?.length) {
       const select = `-${exclude.join(' -')}`;
       query.select(select);

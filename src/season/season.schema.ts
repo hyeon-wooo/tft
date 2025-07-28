@@ -12,20 +12,11 @@ export class Season extends DefaultDocument {
   @Prop({ type: String, required: false })
   memo?: string;
 
-  @Prop({ type: Number })
+  @Prop({ type: Number, unique: true })
   season: number;
 
-  // 릴리즈된 패치 버전
   @Prop({ type: String })
-  releaseVersion: string;
-
-  // 릴리즈된 게임 버전
-  @Prop({ type: String })
-  releaseGameVersion: string;
-
-  // 릴리즈 일시 (timestamp)
-  @Prop({ type: Number })
-  releaseTs: number;
+  name: string;
 }
 
 export const SeasonSchema = SchemaFactory.createForClass(Season);

@@ -7,6 +7,7 @@ import { DeckCreateBodyDTO } from './dto/deck.dto';
 import { ApiCommonResponse } from 'src/common/common.dto';
 import { ChampService } from 'src/champ/champ.service';
 import { TraitService } from 'src/trait/trait.service';
+import { SeasonService } from 'src/season/season.service';
 
 @Controller('deck')
 @ApiTags('deck; 덱')
@@ -16,6 +17,7 @@ export class DeckController {
     private versionService: VersionService,
     private champService: ChampService,
     private traitService: TraitService,
+    private seasonService: SeasonService,
   ) {}
 
   @Get('/')
@@ -29,7 +31,8 @@ export class DeckController {
   @ApiOperation({ summary: '덱 추가' })
   @ApiCommonResponse('POST', Boolean)
   async createDeck(@Body() body: DeckCreateBodyDTO) {
-    const lastSeason = await this.versionService.getLastSeason();
+    const lastSeason =
+      (await this.versionService.getLastVersion())?.season ?? 14;
     const { augmentIds, levelUpRounds, coreChampions, info, stats } = body;
 
     let gameVersion = body.gameVersion;

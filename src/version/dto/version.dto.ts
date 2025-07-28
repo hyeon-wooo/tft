@@ -53,6 +53,9 @@ export class PatchVersionDTO {
   @ApiProperty({ description: '버전명' })
   version: string;
 
+  @ApiProperty({ description: '시즌번호' })
+  season: number;
+
   @ApiProperty({ description: '출시일 timestamp' })
   releaseTs: number;
 
@@ -61,24 +64,6 @@ export class PatchVersionDTO {
       'insert 시 false, 이후 해당 패치의 아이템/특성/증강체 등이 update되면 true로 update. 서버 실행 시 active인 가장 마지막 버전을 현재 버전으로 삼음.',
   })
   active: boolean;
-
-  @ApiProperty({ description: '시스템 패치 내용', type: [String] })
-  systemPatches: string[];
-
-  @ApiProperty({ description: '챔피언 패치 내용', type: [PatchContentDTO] })
-  championPatches: PatchContentDTO[];
-
-  // 아이템 패치 내용
-  @ApiProperty({ description: '아이템 패치 내용', type: [PatchContentDTO] })
-  itemPatches: PatchContentDTO[];
-
-  // 특성 패치 내용
-  @ApiProperty({ description: '특성 패치 내용', type: [PatchContentDTO] })
-  traitPatches: PatchContentDTO[];
-
-  // 증강체 패치 내용
-  @ApiProperty({ description: '증강체 패치 내용', type: [PatchContentDTO] })
-  augmentPatches: PatchContentDTO[];
 }
 
 export class VersionCreateBodyDTO {
@@ -86,24 +71,8 @@ export class VersionCreateBodyDTO {
   version: string;
   @ApiProperty({ description: '출시일 (YYYY-MM-DD)' })
   releaseDate: string;
-
-  @ApiProperty({ description: '시스템 패치 내용', type: [String] })
-  systemPatches: string[];
-
-  @ApiProperty({ description: '챔피언 패치 내용', type: [PatchContentDTO] })
-  championPatches: PatchContentDTO[];
-
-  // 아이템 패치 내용
-  @ApiProperty({ description: '아이템 패치 내용', type: [PatchContentDTO] })
-  itemPatches: PatchContentDTO[];
-
-  // 특성 패치 내용
-  @ApiProperty({ description: '특성 패치 내용', type: [PatchContentDTO] })
-  traitPatches: PatchContentDTO[];
-
-  // 증강체 패치 내용
-  @ApiProperty({ description: '증강체 패치 내용', type: [PatchContentDTO] })
-  augmentPatches: PatchContentDTO[];
+  @ApiProperty({ description: '시즌번호' })
+  season: number;
 }
 export class VersionUpdateBodyDTO extends VersionCreateBodyDTO {
   @ApiPropertyOptional({ description: '게임버전' })
@@ -120,13 +89,7 @@ export class VersionListQueryDTO {
   active: 'y' | 'n';
 }
 
-export class VersionListItemDTO extends OmitType(PatchVersionDTO, [
-  'systemPatches',
-  'championPatches',
-  'itemPatches',
-  'traitPatches',
-  'augmentPatches',
-]) {}
+export class VersionListItemDTO extends OmitType(PatchVersionDTO, []) {}
 export class VersionListResponseDTO {
   @ApiProperty({ description: '목록', type: [VersionListItemDTO] })
   list: VersionListItemDTO[];

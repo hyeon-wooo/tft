@@ -59,6 +59,9 @@ export class PatchVersion extends DefaultDocument {
   @Prop({ type: String })
   version: string;
 
+  @Prop({ type: Number, default: 14 })
+  season: number;
+
   // 게임버전. (15.14, 15.15 등 X.Y)
   @Prop({ type: String, required: false })
   gameVersion?: string;
@@ -73,26 +76,6 @@ export class PatchVersion extends DefaultDocument {
   // insert 시 false, 이후 해당 패치의 아이템/특성/증강체 등이 update되면 true로 update. 서버 실행 시 active인 가장 마지막 버전을 현재 버전으로 삼음.
   @Prop({ type: Boolean, default: false })
   active: boolean;
-
-  // 시스템 패치 내용
-  @Prop({ type: [String] })
-  systemPatches: string[];
-
-  // 챔피언 패치 내용
-  @Prop({ type: [PatchContent] })
-  championPatches: PatchContent[];
-
-  // 아이템 패치 내용
-  @Prop({ type: [PatchContent] })
-  itemPatches: PatchContent[];
-
-  // 특성 패치 내용
-  @Prop({ type: [PatchContent] })
-  traitPatches: PatchContent[];
-
-  // 증강체 패치 내용
-  @Prop({ type: [PatchContent] })
-  augmentPatches: PatchContent[];
 }
 
 export const PatchVersionSchema = SchemaFactory.createForClass(PatchVersion);
