@@ -23,8 +23,9 @@ export class TraitController {
   async getList(@Query() query: TraitListQueryDTO) {
     const gameVersion =
       query.gameVersion ?? (await this.service.getLastActiveVersion());
-    const traits = await this.service.getList({
-      gameVersion,
+    const traits = await this.service.findMany({
+      filter: { gameVersion },
+      exclude: ['__v', 'ts'],
     });
     return sendSuccessRes({
       list: traits.map(convertToTraitDTO),

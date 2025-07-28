@@ -1,14 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { FilterQuery, Model, Types } from 'mongoose';
-import { Item, ItemDocument } from './item.schema';
+import { Item } from './item.schema';
+import { DefaultObjectService } from 'src/common/default.service';
 
 @Injectable()
-export class ItemService {
-  constructor(@InjectModel(Item.name) private model: Model<ItemDocument>) {}
+export class ItemService extends DefaultObjectService<Item> {
+  constructor(@InjectModel(Item.name) model: Model<Item>) {
+    super(model);
+  }
 
   async getAll(options?: { season?: number; active?: boolean }) {
-    const filter: FilterQuery<ItemDocument> = {};
+    const filter: FilterQuery<Item> = {};
     if (options) {
       if (options.season) filter.season = options.season;
 
@@ -61,10 +64,6 @@ export class ItemService {
   async checkItem(ver: string) {
     const item = await this.model.findOne({ ver });
     return !!item;
-  }
-
-  async insertMany(items: Partial<Item>[]) {
-    return this.model.insertMany(items);
   }
 
   async upsertItems(items: Partial<Item>[]) {

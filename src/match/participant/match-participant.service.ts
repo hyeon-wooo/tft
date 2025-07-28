@@ -9,26 +9,15 @@ import { Match } from '../match.schema';
 import { Item } from 'src/item/item.schema';
 import { ERiotQueueType } from 'src/riot/riot.enum';
 import { VersionService } from 'src/version/version.service';
+import { DefaultObjectService } from 'src/common/default.service';
 
 @Injectable()
-export class MatchParticipantService {
+export class MatchParticipantService extends DefaultObjectService<MatchParticipant> {
   constructor(
-    @InjectModel(MatchParticipant.name) private model: Model<MatchParticipant>,
+    @InjectModel(MatchParticipant.name) model: Model<MatchParticipant>,
     private versionService: VersionService,
-  ) {}
-
-  async create(
-    matchParticipant: Omit<MatchParticipant, '_id'>,
-  ): Promise<MatchParticipant> {
-    return this.model.insertOne(matchParticipant);
-  }
-  async createMany(
-    matchParticipants: Omit<MatchParticipant, '_id'>[],
-  ): Promise<MatchParticipant[]> {
-    return this.model.insertMany(matchParticipants, { ordered: false });
-  }
-  async count(filter: FilterQuery<MatchParticipantDocument>) {
-    return this.model.countDocuments(filter);
+  ) {
+    super(model);
   }
 
   async findMatchesByPuuid(
@@ -49,9 +38,14 @@ export class MatchParticipantService {
     };
     if (options.queue) filter.queue = options.queue;
 
-    const found = await this.model
-      .find(filter)
-      .select('-_id -__v')
+    const query = this.findManyQuery({
+      filter,
+      exclude: ['_id', '__v'],
+      skip: options.from,
+      limit: options.limit,
+    });
+
+    const found = await query
       .populate({
         path: 'match',
         model: Match.name,
@@ -67,8 +61,6 @@ export class MatchParticipantService {
         //   },
         // },
       })
-      .skip(options.from)
-      .limit(options.limit)
       .lean();
 
     return found.map((item) => item.match as Match);

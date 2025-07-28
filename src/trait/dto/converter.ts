@@ -1,4 +1,3 @@
-import { getTraitIconUrl } from 'src/lib/util/riot.util';
 import { Trait } from '../trait.schema';
 import { TraitDTO } from './trait.dto';
 

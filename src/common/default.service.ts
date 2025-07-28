@@ -1,0 +1,78 @@
+import { FilterQuery, Model, Types } from 'mongoose';
+
+// _id의 타입으로 Types.ObjectId를 사용하는 스키마가 사용하는 기본 서비스 클래스
+export class DefaultObjectService<T> {
+  constructor(protected model: Model<T>) {}
+
+  async create(data: Partial<Omit<T, '_id'>>): Promise<T> {
+    return this.model.insertOne(data);
+  }
+  async createMany(data: Omit<T, '_id'>[]): Promise<T[]> {
+    return this.model.insertMany(data, { ordered: false }) as Promise<T[]>;
+  }
+  async count(filter: FilterQuery<T>) {
+    return this.model.countDocuments(filter);
+  }
+
+  async findMany(options: {
+    filter?: FilterQuery<T>;
+    exclude?: (keyof T)[];
+    skip?: number;
+    limit?: number;
+  }): Promise<T[]> {
+    const { filter, exclude, skip, limit } = options;
+    const query = this.model.find(filter ?? {});
+    if (exclude?.length) {
+      const select = `-${exclude.join(' -')}`;
+      query.select(select);
+    }
+    if (skip) query.skip(skip);
+    if (limit) query.limit(limit);
+    return query.lean() as Promise<T[]>;
+  }
+  findManyQuery(options: {
+    filter?: FilterQuery<T>;
+    exclude?: (keyof T)[];
+    skip?: number;
+    limit?: number;
+  }) {
+    const { filter, exclude, skip, limit } = options;
+    const query = this.model.find(filter ?? {});
+    if (exclude?.length) {
+      const select = `-${exclude.join(' -')}`;
+      query.select(select);
+    }
+    if (skip) query.skip(skip);
+    if (limit) query.limit(limit);
+    return query;
+  }
+
+  async updateById(
+    id: string | Types.ObjectId,
+    data: Partial<T>,
+  ): Promise<T | null> {
+    return this.model
+      .findByIdAndUpdate(new Types.ObjectId(id), data, { new: true })
+      .lean() as T | null;
+  }
+
+  async deleteById(id: string | Types.ObjectId): Promise<T | null> {
+    return this.model.findByIdAndDelete(id).lean() as T | null;
+  }
+
+  async insertMany(data: Partial<T>[]) {
+    return this.model.insertMany(data);
+  }
+
+  async upsertOne(
+    filter: Partial<Omit<T, '_id'>>,
+    data: Partial<Omit<T, '_id'>>,
+  ) {
+    const operation = {
+      filter,
+      update: { $set: data },
+      upsert: true,
+    };
+    return this.model.updateOne(operation);
+  }
+}

@@ -7,13 +7,14 @@ import {
   ERiotTier,
 } from 'src/riot/riot.enum';
 import { Match } from '../match.schema';
+import { DefaultDocument } from 'src/common/default.schema';
 
 export type MatchParticipantDocument = HydratedDocument<MatchParticipant>;
 
 // 게임 참가자 요약정보. 각 참가자의 꼬마전설이, 챔피언, 등수 등의 상세정보는 match.participants에 임베디드로 저장하고, 이 스키마는 특정 유저의 매치만 쉽게 골라오기 위해 사용함.
 // -> 따라서 이 정보는 따로 응답데이터로 내려주지 않으므로 dto도 필요없음
 @Schema()
-export class MatchParticipant {
+export class MatchParticipant extends DefaultDocument {
   @Prop()
   _id: string;
 

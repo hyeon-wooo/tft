@@ -1,6 +1,7 @@
 import { Prop, SchemaFactory, Schema } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
 import { EPatchDirection } from './version.enum';
+import { DefaultDocument } from 'src/common/default.schema';
 
 export type PatchVersionDocument = HydratedDocument<PatchVersion>;
 
@@ -47,7 +48,7 @@ class PatchContent {
 }
 
 @Schema()
-export class PatchVersion {
+export class PatchVersion extends DefaultDocument {
   @Prop({ type: Types.ObjectId, auto: true })
   _id: string;
 

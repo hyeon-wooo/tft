@@ -1,5 +1,6 @@
 import { Prop, SchemaFactory, Schema } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
+import { DefaultDocument } from 'src/common/default.schema';
 
 export type TraitDocument = HydratedDocument<Trait>;
 
@@ -12,7 +13,7 @@ class TraitEffect {
 }
 
 @Schema()
-export class Trait {
+export class Trait extends DefaultDocument {
   @Prop({ type: Types.ObjectId, auto: true })
   _id: string;
 

@@ -2,11 +2,12 @@ import { Prop, SchemaFactory, Schema } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
 import { EItemKind } from './item.enum';
 import { Image } from 'src/image/image.schema';
+import { DefaultDocument } from 'src/common/default.schema';
 
 export type ItemDocument = HydratedDocument<Item>;
 
 @Schema()
-export class Item {
+export class Item extends DefaultDocument {
   @Prop({ type: Types.ObjectId })
   _id: string;
 

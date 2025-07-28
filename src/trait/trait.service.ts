@@ -2,13 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { FilterQuery, Model, Types } from 'mongoose';
 import { Trait } from './trait.schema';
+import { DefaultObjectService } from 'src/common/default.service';
 
 @Injectable()
-export class TraitService {
-  constructor(
-    @InjectModel(Trait.name)
-    private readonly model: Model<Trait>,
-  ) {}
+export class TraitService extends DefaultObjectService<Trait> {
+  constructor(@InjectModel(Trait.name) model: Model<Trait>) {
+    super(model);
+  }
 
   async checkTrait(gameVersion: string) {
     const trait: Trait | null = await this.model.findOne({ gameVersion });
@@ -22,12 +22,9 @@ export class TraitService {
     return item?.gameVersion;
   }
 
-  async insertMany(traits: Partial<Trait>[]) {
-    return this.model.insertMany(traits);
-  }
-
   async upsertTraits(traits: Partial<Trait>[]) {
     // id가 이미 있으면 update, 없으면 insert
+
     const operations = traits.map((t) => ({
       updateOne: {
         filter: { riotId: t.riotId, gameVersion: t.gameVersion },
@@ -48,16 +45,5 @@ export class TraitService {
       if (cur.riotId) acc[cur.riotId] = cur;
       return acc;
     }, {});
-  }
-
-  async getList(filter: FilterQuery<Trait>) {
-    const traits = await this.model.find(filter).select('-__v -ts').lean();
-    return traits;
-  }
-
-  async updateById(id: string, payload: Partial<Trait>) {
-    return this.model.findByIdAndUpdate(new Types.ObjectId(id), payload, {
-      new: true,
-    });
   }
 }

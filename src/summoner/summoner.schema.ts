@@ -1,5 +1,6 @@
 import { Prop, SchemaFactory, Schema } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
+import { DefaultDocument } from 'src/common/default.schema';
 import {
   ERiotLeagueDivision,
   ERiotPlatform,
@@ -51,7 +52,7 @@ class SummonerLeague {
 export type SummonerDocument = HydratedDocument<Summoner>;
 
 @Schema()
-export class Summoner {
+export class Summoner extends DefaultDocument {
   // encrypted puuid
   @Prop({ type: String })
   _id: string;

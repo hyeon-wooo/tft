@@ -7,16 +7,19 @@ import { ERiotPlatform, ERiotQueueType, ERiotRegion } from 'src/riot/riot.enum';
 import { SettingService } from 'src/setting/setting.service';
 import { LeagueHistoryService } from './league-history/league-history.service';
 import { TierHistoryService } from './tier-history/tier-history.service';
+import { DefaultObjectService } from 'src/common/default.service';
 
 @Injectable()
-export class SummonerService {
+export class SummonerService extends DefaultObjectService<Summoner> {
   constructor(
-    @InjectModel(Summoner.name) private model: Model<SummonerDocument>,
+    @InjectModel(Summoner.name) model: Model<Summoner>,
     private readonly tierHistoryService: TierHistoryService,
     private readonly riotService: RiotService,
     private readonly settingService: SettingService,
     private readonly leagueHistoryService: LeagueHistoryService,
-  ) {}
+  ) {
+    super(model);
+  }
 
   async getSummonerList() {
     return this.model.find().lean();
@@ -169,10 +172,6 @@ export class SummonerService {
   }
   async getSummonerByIds(id: string[]) {
     return this.model.findById(id).lean();
-  }
-
-  async updateById(id: string, payload: Partial<Summoner>) {
-    return this.model.findByIdAndUpdate(id, payload, { new: true }).lean();
   }
 
   async upsertSummoner(summoner: Partial<Summoner>) {
