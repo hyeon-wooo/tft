@@ -317,3 +317,9 @@ export class DeckDetailResponseDTO {
   @ApiProperty({ description: '덱 상세 정보', type: DeckDetailDTO })
   deck: DeckDetailDTO;
 }
+
+export class DeckSummaryDTO extends PickType(DeckDTO, [
+  '_id',
+  'name',
+  'gameVersion',
+]) {}

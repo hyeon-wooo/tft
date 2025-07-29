@@ -48,7 +48,7 @@ export class Champ {
   // 활성화 여부 (활성화된 챔피언만 다룸)
   active: boolean;
 
-  @Prop({ type: Types.ObjectId, ref: 'Image', required: false })
+  @Prop({ type: Types.ObjectId, ref: Image.name, required: false })
   image?: Image;
 
   // 능력치

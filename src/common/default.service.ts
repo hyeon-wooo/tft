@@ -19,12 +19,24 @@ export class DefaultObjectService<T> {
 
   async findOne(options: { filter?: FilterQuery<T>; exclude?: (keyof T)[] }) {
     const { filter, exclude } = options;
-    const query = this.model.findOne(filter ?? {});
+    const query = this.model.findOne<T>(filter ?? {});
     if (exclude?.length) {
       const select = `-${exclude.join(' -')}`;
       query.select(select);
     }
     return query.lean() as Promise<T | null>;
+  }
+  async findOneQuery(options: {
+    filter?: FilterQuery<T>;
+    exclude?: (keyof T)[];
+  }) {
+    const { filter, exclude } = options;
+    const query = this.model.findOne<T>(filter ?? {});
+    if (exclude?.length) {
+      const select = `-${exclude.join(' -')}`;
+      query.select(select);
+    }
+    return query;
   }
   async findMany(options: {
     filter?: FilterQuery<T>;

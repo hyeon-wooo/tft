@@ -59,7 +59,7 @@ export class VersionService extends DefaultObjectService<PatchVersion> {
       .sort({ releaseTs: -1 })
       .lean();
 
-    return lastVersion.map((v) => v.gameVersion);
+    return lastVersion.map((v) => v.gameVersion) as string[];
   }
 
   getNextGameVersion(currentGameVersion: string) {

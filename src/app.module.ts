@@ -19,6 +19,7 @@ import { DeckModule } from './deck/deck.module';
 import { AugmentModule } from './augment/augment.module';
 import { PatchnoteModule } from './patchnote/patchnote.module';
 import { SeasonModule } from './season/season.module';
+import { TodaypickModule } from './todaypick/todaypick.module';
 
 @Module({
   imports: [
@@ -53,6 +54,7 @@ import { SeasonModule } from './season/season.module';
     AugmentModule,
     PatchnoteModule,
     SeasonModule,
+    TodaypickModule,
   ],
   controllers: [AppController],
   providers: [AppService],
