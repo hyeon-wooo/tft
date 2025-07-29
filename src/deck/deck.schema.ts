@@ -1,9 +1,17 @@
 import { Prop, SchemaFactory, Schema } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
 import { DefaultDocument } from 'src/common/default.schema';
-import { ERiotTier } from 'src/riot/riot.enum';
+import { ERiotQueueType, ERiotTier } from 'src/riot/riot.enum';
 
 export type DeckDocument = HydratedDocument<Deck>;
+
+class DeckShowingTrait {
+  // Trait.riotId
+  @Prop({ type: String })
+  traitId: string;
+  @Prop({ type: Number })
+  count: number;
+}
 
 class DeckChampion {
   @Prop({ type: Number })
@@ -27,20 +35,30 @@ class DeckLevelInfo {
 
   @Prop({ type: [DeckChampion] })
   champions: DeckChampion[];
+
+  @Prop({ type: [DeckShowingTrait] })
+  traits: DeckShowingTrait[];
 }
 
-class DeckStats {
+export class DeckStats {
   @Prop({ type: String, enum: ERiotTier })
   tier: ERiotTier;
 
+  // RiotTierPriority[tier]
   @Prop({ type: Number })
-  placementAvg: number;
+  tierPriority: number;
+
   @Prop({ type: Number })
-  top4Rate: number;
+  placementSum: number;
   @Prop({ type: Number })
-  top1Rate: number;
+  top4Sum: number;
   @Prop({ type: Number })
-  pickRate: number;
+  top1Sum: number;
+  @Prop({ type: Number })
+  pickSum: number;
+
+  @Prop({ type: Number })
+  games: number;
 }
 
 class DeckCoreChampion {
@@ -56,21 +74,18 @@ class DeckCoreChampion {
   alternativeItemIds: string[];
 }
 
-class DeckShowingTrait {
-  // Trait.riotId
-  @Prop({ type: String })
-  traitId: string;
-  @Prop({ type: Number })
-  count: number;
-}
-
 @Schema()
 export class Deck extends DefaultDocument {
   @Prop({ type: Types.ObjectId })
   _id: Types.ObjectId;
 
-  @Prop({ type: String })
-  name: string;
+  // 게임종류
+  @Prop({ type: String, enum: ERiotQueueType, default: ERiotQueueType.TFT })
+  queueType: ERiotQueueType;
+
+  // 덱 이름
+  @Prop({ type: String, nullable: true, default: null })
+  name: string | null;
 
   // 레벨별 챔피언/아이템 배치
   @Prop({ type: [DeckLevelInfo] })
@@ -79,9 +94,6 @@ export class Deck extends DefaultDocument {
   // 목록에 보여줄 챔피언/아이템 배치. info배열에서 level9 우선, 없으면 가장 높은 level의 info. (level10은 있어도 지정하지않음)
   @Prop({ type: DeckLevelInfo })
   showingInfo: DeckLevelInfo;
-
-  @Prop({ type: [DeckShowingTrait], default: [] })
-  showingTraits: DeckShowingTrait[];
 
   // 추천 레벨업 타이밍
   @Prop({ type: [Object] })

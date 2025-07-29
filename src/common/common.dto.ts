@@ -86,3 +86,10 @@ export class ListQueryDTO {
   @IsString()
   needTotalCount?: 'y' | 'n';
 }
+
+export class SortQueryDTO {
+  @ApiProperty({ description: '정렬 방향. 기본값=desc' })
+  @IsOptional()
+  @IsString()
+  sortDirection?: 'asc' | 'desc';
+}

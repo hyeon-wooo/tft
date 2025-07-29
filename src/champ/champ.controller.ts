@@ -95,7 +95,9 @@ export class ChampController {
 
     return sendSuccessRes({
       champ: convertToChampDetail(found, 'ko'),
-      decks: decks.map(convertToDeckListItem),
+      decks: decks
+        .map((d) => convertToDeckListItem(d))
+        .sort((a, b) => b.stat.placementAvg - a.stat.placementAvg),
     });
   }
 

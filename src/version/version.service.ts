@@ -50,6 +50,18 @@ export class VersionService extends DefaultObjectService<PatchVersion> {
     return lastVersion;
   }
 
+  async getActiveGameVersions() {
+    const lastVersion = await this.model
+      .find({
+        active: true,
+        gameVersion: { $ne: null },
+      })
+      .sort({ releaseTs: -1 })
+      .lean();
+
+    return lastVersion.map((v) => v.gameVersion);
+  }
+
   getNextGameVersion(currentGameVersion: string) {
     const [x, y] = currentGameVersion.split('.');
     return `${x}.${Number(y) + 1}`;

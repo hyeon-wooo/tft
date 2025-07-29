@@ -45,11 +45,25 @@ export enum ERiotTier {
   SILVER = 'SILVER',
   GOLD = 'GOLD',
   PLATINUM = 'PLATINUM',
+  EMERALD = 'EMERALD',
   DIAMOND = 'DIAMOND',
   MASTER = 'MASTER',
   GRANDMASTER = 'GRANDMASTER',
   CHALLENGER = 'CHALLENGER',
 }
+/** 티어별 가중치. 덱 필터 시 티어+ 필터를 위해 사용 */
+export const RiotTierPriority: Record<ERiotTier, number> = {
+  [ERiotTier.IRON]: 10,
+  [ERiotTier.BRONZE]: 20,
+  [ERiotTier.SILVER]: 30,
+  [ERiotTier.GOLD]: 40,
+  [ERiotTier.PLATINUM]: 50,
+  [ERiotTier.EMERALD]: 60,
+  [ERiotTier.DIAMOND]: 70,
+  [ERiotTier.MASTER]: 80,
+  [ERiotTier.GRANDMASTER]: 90,
+  [ERiotTier.CHALLENGER]: 100,
+};
 /** 티어 종류 (그마챌) */
 export enum ERiotTierTop {
   MASTER = 'MASTER',
@@ -63,6 +77,7 @@ export enum ERiotTierRest {
   SILVER = 'SILVER',
   GOLD = 'GOLD',
   PLATINUM = 'PLATINUM',
+  EMERALD = 'EMERALD',
   DIAMOND = 'DIAMOND',
 }
 
