@@ -41,13 +41,20 @@ export class VersionService extends DefaultObjectService<PatchVersion> {
     return this.latestGameVersion;
   }
 
-  async getLastVersion() {
-    const lastVersion = await this.model
-      .findOne()
+  async getLastVersions(count: number = 1) {
+    const versions = await this.model
+      .find()
       .sort({ releaseTs: -1 })
+      .limit(count)
       .lean();
 
-    return lastVersion;
+    return versions;
+  }
+
+  async getLastVersionBySeason(season: number) {
+    const version = await this.model.findOne({ season }).lean();
+
+    return version?.gameVersion ?? null;
   }
 
   async getActiveGameVersions() {

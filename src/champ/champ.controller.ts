@@ -53,7 +53,7 @@ export class ChampController {
   @ApiCommonResponse('GET', ChampListItemDTO)
   async getAll(@Query() query: ChampListQueryDTO) {
     const lastSeason =
-      (await this.versionService.getLastVersion())?.season ?? 14;
+      (await this.versionService.getLastVersions())?.[0]?.season ?? 14;
 
     const season = query.season ?? lastSeason;
     const isRealChamp = !query.isRealChamp

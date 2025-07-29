@@ -36,12 +36,7 @@ export class RiotService {
     summoner: string;
   };
 
-  private currentTftVersion: string;
-
-  constructor(
-    private readonly riotClientService: RiotClientService,
-    private readonly settingService: SettingService,
-  ) {
+  constructor(private readonly riotClientService: RiotClientService) {
     this.baseUrl = {
       common: 'https://api.riotgames.com',
       ddragon: 'https://ddragon.leagueoflegends.com',
@@ -72,22 +67,14 @@ export class RiotService {
       match: '/tft/match/v1',
       summoner: '/tft/summoner/v1',
     };
-
-    this.settingService.getCurrentTftVersion().then((res) => {
-      this.currentTftVersion = res;
-    });
   }
 
-  setCurrentTftVersion(version: string) {
-    this.currentTftVersion = version;
-  }
-
-  async getLatestTftVersion(): Promise<string | null> {
+  async getLatestTftVersion(count: number = 1): Promise<string[] | null> {
     const url = `${this.baseUrl.ddragon}/api/versions.json`;
     const res = await this.riotClientService.send(url);
     if (!res.success) return null;
 
-    return res.data[0];
+    return res.data.slice(0, count);
   }
 
   async getTacticianFromDdragon(version: string) {

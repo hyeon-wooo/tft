@@ -52,22 +52,22 @@ export class BatchService {
     private readonly versionService: VersionService,
   ) {}
 
-  // tft 버전 세팅
-  @Timeout(100)
-  async setTftVersion() {
-    const setting = await this.settingService.getSetting();
-    if (setting) {
-      this.riotService.setCurrentTftVersion(setting.currentTftVersion);
-      return;
-    }
+  // // tft 버전 세팅
+  // @Timeout(100)
+  // async setTftVersion() {
+  //   const setting = await this.settingService.getSetting();
+  //   if (setting) {
+  //     this.riotService.setCurrentTftVersion(setting.currentTftVersion);
+  //     return;
+  //   }
 
-    // setting 없으면 버전 가져와서 insert
-    const latestTftVersion = await this.riotService.getLatestTftVersion();
-    if (!latestTftVersion) return;
+  //   // setting 없으면 버전 가져와서 insert
+  //   const latestTftVersion = await this.riotService.getLatestTftVersion();
+  //   if (!latestTftVersion) return;
 
-    this.riotService.setCurrentTftVersion(latestTftVersion);
-    await this.settingService.setSetting(latestTftVersion);
-  }
+  //   this.riotService.setCurrentTftVersion(latestTftVersion);
+  //   await this.settingService.setSetting(latestTftVersion);
+  // }
 
   // DB에 tacticion 세팅
   // @Timeout(3000)
@@ -167,14 +167,17 @@ export class BatchService {
     this.logger.verbose(`[Trait] ${ddragonVersion}버전 trait 세팅 완료`);
   }
 
-  // DB에 champion 세팅
+  // DB에 champion 세팅. 시즌 새로 나오면 수동으로 실행.
   // @Timeout(3000)
-  async updateChamp() {
-    const setting = await this.settingService.getSetting();
-    if (!setting) return;
-
-    const ver = setting.currentTftVersion;
-    const season = 14;
+  async updateChamp(season: number) {
+    const latestGameVersion =
+      await this.versionService.getLastVersionBySeason(season);
+    if (!latestGameVersion) {
+      this.logger.verbose(
+        `[Champ] ${season}시즌이 세팅된 버전이 없으므로 작업 중단`,
+      );
+      return;
+    }
 
     const isExist = await this.champService.checkChamp(season);
     if (isExist) {
@@ -184,7 +187,9 @@ export class BatchService {
       return;
     }
 
-    const champList = await this.riotService.getChampFromDdragon(ver);
+    const champList = await this.riotService.getChampFromDdragon(
+      latestGameVersion + '.1',
+    );
     if (!champList) return;
 
     const ts = Date.now();
@@ -198,7 +203,7 @@ export class BatchService {
           : true;
       return {
         _id: c.id,
-        ver,
+        ver: latestGameVersion,
         name: c.name,
         nameKo: c.name,
         tier: c.tier,
@@ -212,7 +217,7 @@ export class BatchService {
 
     await this.champService.upsertChamps(champs);
 
-    this.logger.verbose(`[Champ] ${ver} champ 세팅 완료`);
+    this.logger.verbose(`[Champ] ${season} champ 세팅 완료`);
   }
 
   // DB에 item 세팅
@@ -268,34 +273,53 @@ export class BatchService {
     this.logger.verbose(`[Item] ${ddragonVersion} item 세팅 완료`);
   }
 
-  // 매시 1분,31분 10초마다 새버전 감지
+  // 매시 1분,31분 10초마다 새버전 감지 -> gameVersion, ddragonVersion 업데이트 후 데이터 fetch.
   @Cron('10 1/30 * * * *')
   async refreshVersion() {
-    const lastVersion = await this.versionService.getLastVersion();
-    if (!lastVersion?.gameVersion) return;
+    const lastVersions = await this.versionService.getLastVersions(3);
+    const lastVersion = lastVersions[0];
+    // 이미 게임버전이 지정되어있으면 종료
+    if (lastVersion?.gameVersion) return;
 
-    const ver = lastVersion.gameVersion; // 15.14
+    // 게임버전이 지정된 마지막 버전 (예시: 15.14가 릴리즈될 상황에서 15.13를 찾음. 15.14가 지정된 version은 아직 없음)
+    const lastVersionWithGameVersion = lastVersions.find((v) => v.gameVersion);
+    if (!lastVersionWithGameVersion?.gameVersion) return;
 
-    const lastestDDragonVersion = await this.riotService.getLatestTftVersion();
-    if (!lastestDDragonVersion) return;
-    if (!lastestDDragonVersion.startsWith(ver)) return;
+    const lastestDDragonVersions =
+      await this.riotService.getLatestTftVersion(3);
+    if (!lastestDDragonVersions) return;
 
-    if (lastVersion.ddragonVersion === lastestDDragonVersion) return;
+    // 현재 반영된 최신 gameVersion에 해당하는 ddragon version index
+    const idx = lastestDDragonVersions.findIndex(
+      (v) => v === lastVersionWithGameVersion.gameVersion + '.1',
+    );
+    // 그 index에 해당하는 ddragon version이 최신버전일 경우 종료
+    /**
+     * 예시: versions = ['15.14 (아직 지정', '15.13'], ddragon versions = ['15.13'] 인 경우 종료
+     */
+    if (idx === 0 || idx === -1) return;
 
-    // DEBUG: 특정 버전 밀어넣을때 위 코드들 주석하고 아래 코드 주석해제
-    // const ver = '15.13';
-    // const lastestDDragonVersion = '15.13.1';
+    // gameVersion이 지정되지 않은 version이 등록됨 + 최신 ddragon version이 릴리즈됨 -> 해당 version에 gameVersion, ddragon version 업데이트.
+    const gameVersion = lastestDDragonVersions[0]
+      .split('.')
+      .slice(0, 2)
+      .join('.');
+    const ddragonVersion = lastestDDragonVersions[0];
+    await this.versionService.updateById(lastVersionWithGameVersion._id, {
+      gameVersion,
+      ddragonVersion,
+    });
 
     // tactician, item, trait, augment 업데이트
 
-    await this.updateItem(ver, lastestDDragonVersion);
-    await this.updateTrait(ver, lastestDDragonVersion);
-    await this.updateTactician(ver, lastestDDragonVersion);
-    await this.updateAugment(ver, lastestDDragonVersion);
+    await this.updateItem(gameVersion, ddragonVersion);
+    await this.updateTrait(gameVersion, ddragonVersion);
+    await this.updateTactician(gameVersion, ddragonVersion);
+    await this.updateAugment(gameVersion, ddragonVersion);
 
     // 다 update하면 patchversion에도 ddragonVersion 저장
     await this.versionService.updateById(lastVersion._id, {
-      ddragonVersion: lastestDDragonVersion,
+      ddragonVersion: ddragonVersion,
     });
   }
 

@@ -8,6 +8,7 @@ import { SettingService } from 'src/setting/setting.service';
 import { LeagueHistoryService } from './league-history/league-history.service';
 import { TierHistoryService } from './tier-history/tier-history.service';
 import { DefaultObjectService } from 'src/common/default.service';
+import { SeasonService } from 'src/season/season.service';
 
 @Injectable()
 export class SummonerService extends DefaultObjectService<Summoner> {
@@ -15,8 +16,8 @@ export class SummonerService extends DefaultObjectService<Summoner> {
     @InjectModel(Summoner.name) model: Model<Summoner>,
     private readonly tierHistoryService: TierHistoryService,
     private readonly riotService: RiotService,
-    private readonly settingService: SettingService,
     private readonly leagueHistoryService: LeagueHistoryService,
+    private readonly seasonService: SeasonService,
   ) {
     super(model);
   }
@@ -93,9 +94,7 @@ export class SummonerService extends DefaultObjectService<Summoner> {
 
   /** 특정 유저의 랭크 정보 새로고침 */
   async refreshRankByPuuid(puuid: string) {
-    const setting = await this.settingService.getSetting();
-    if (!setting) return null;
-    const season = setting.currentSeason;
+    const season = await this.seasonService.getLastSeason();
 
     const leagueEntries = await this.riotService.getLeagueEntriesByPuuid(puuid);
     if (!leagueEntries) return null;

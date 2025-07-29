@@ -47,7 +47,7 @@ export class VersionController {
   async createVersion(@Body() body: VersionCreateBodyDTO) {
     const { releaseDate, ...rest } = body;
 
-    const lastVersion = await this.service.getLastVersion();
+    const lastVersion = (await this.service.getLastVersions(1))[0];
     let gameVersion = lastVersion?.gameVersion;
     if (gameVersion) gameVersion = this.service.getNextGameVersion(gameVersion);
 

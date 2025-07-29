@@ -168,7 +168,7 @@ export class DeckController {
   @ApiCommonResponse('POST', Boolean)
   async createDeck(@Body() body: DeckCreateBodyDTO) {
     const lastSeason =
-      (await this.versionService.getLastVersion())?.season ?? 14;
+      (await this.versionService.getLastVersions(1))[0]?.season ?? 14;
     const { augmentIds, levelUpRounds, coreChampions, stats } = body;
 
     let gameVersion = body.gameVersion;

@@ -13,6 +13,7 @@ import { MatchService } from 'src/match/match.service';
 import { LeagueHistoryService } from './league-history/league-history.service';
 import { TierHistoryService } from './tier-history/tier-history.service';
 import { ERiotQueueType } from 'src/riot/riot.enum';
+import { SeasonService } from 'src/season/season.service';
 
 @Controller('summoner')
 @ApiTags('summoner; 소환사')
@@ -23,6 +24,7 @@ export class SummonerController {
     private matchService: MatchService,
     private tierHistoryService: TierHistoryService,
     private leagueHistoryService: LeagueHistoryService,
+    private seasonService: SeasonService,
   ) {}
 
   // @Get('/')
@@ -45,10 +47,7 @@ export class SummonerController {
   ) {
     let season: number;
     if (query.season) season = query.season;
-    else {
-      const setting = await this.settingService.getSetting();
-      season = setting.currentSeason;
-    }
+    else season = await this.seasonService.getLastSeason();
 
     const found = await this.service.getSummonerDetail(name, tag);
     if (!found)
@@ -129,8 +128,7 @@ export class SummonerController {
     const summoner = await this.service.getSummonerById(id);
     if (!summoner) return sendFailRes('비정상적인 접근입니다.');
 
-    const setting = await this.settingService.getSetting();
-    const currentSeason = setting.currentSeason;
+    const currentSeason = await this.seasonService.getLastSeason();
 
     this.service.updateById(id, { updating: true });
 
