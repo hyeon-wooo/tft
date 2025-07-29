@@ -94,7 +94,11 @@ export class ChampController {
     });
 
     return sendSuccessRes({
-      champ: convertToChampDetail(found, 'ko'),
+      champ: convertToChampDetail(found, {
+        lang: 'ko',
+        withRecommendItems: false,
+      }),
+      // TODO: 추천아이템은 따로 응답
       decks: decks
         .map((d) => convertToDeckListItem(d))
         .sort((a, b) => b.stat.placementAvg - a.stat.placementAvg),

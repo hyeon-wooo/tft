@@ -10,6 +10,30 @@ export class TraitService extends DefaultObjectService<Trait> {
     super(model);
   }
 
+  private cachedTraitsByGameVersion: Record<string, Trait[]> = {};
+
+  async setCachedTraitsByGameVersion(gameVersion: string) {
+    const traits = await this.model
+      .find({ gameVersion })
+      .select('-__v -ts -active -gameVersion')
+      .lean();
+    this.cachedTraitsByGameVersion[gameVersion] = traits;
+
+    setTimeout(
+      () => {
+        delete this.cachedTraitsByGameVersion[gameVersion];
+      },
+      1000 * 60 * 60,
+    ); // 60분 후 캐시 삭제
+  }
+
+  async getTraitsByGameVersion(gameVersion: string) {
+    if (!this.cachedTraitsByGameVersion[gameVersion])
+      await this.setCachedTraitsByGameVersion(gameVersion);
+
+    return this.cachedTraitsByGameVersion[gameVersion];
+  }
+
   async checkTrait(gameVersion: string) {
     const trait: Trait | null = await this.model.findOne({ gameVersion });
     return !!trait;

@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Match, MatchDocument } from './match.schema';
-import { FilterQuery, Model } from 'mongoose';
+import { Match, MatchDocument, MatchParticipantInMatch } from './match.schema';
+import { FilterQuery, Model, Types } from 'mongoose';
 import { MatchParticipantService } from './participant/match-participant.service';
 import { RiotService } from 'src/riot/riot.service';
 import {
@@ -15,6 +15,13 @@ import { TacticianService } from 'src/tactician/tactician.service';
 import { getTacticianIconUrl } from 'src/lib/util/riot.util';
 import { MatchParticipant } from './participant/match-participant.schema';
 import { VersionService } from 'src/version/version.service';
+import { ChampService } from 'src/champ/champ.service';
+import { ItemService } from 'src/item/item.service';
+import { TraitService } from 'src/trait/trait.service';
+import { convertToTraitDTO } from 'src/trait/dto/converter';
+import { convertToChampDetail } from 'src/champ/dto/converter';
+import { convertToItemDTO } from 'src/item/dto/conveter';
+import { MatchListItemDTO } from './dto/match.dto';
 
 @Injectable()
 export class MatchService {
@@ -26,7 +33,14 @@ export class MatchService {
     private riotService: RiotService,
     private tacticianService: TacticianService,
     private versionService: VersionService,
+    private traitService: TraitService,
+    private champService: ChampService,
+    private itemService: ItemService,
   ) {}
+
+  async getMatchById(id: string) {
+    return this.model.findById(id).lean();
+  }
 
   async count(filter: FilterQuery<MatchDocument>) {
     return this.model.countDocuments(filter);
@@ -219,6 +233,7 @@ export class MatchService {
             });
 
           participants.push({
+            _id: new Types.ObjectId(),
             matchId: id,
             puuid: p.puuid,
             match: id,
@@ -231,6 +246,7 @@ export class MatchService {
               return {
                 id: u.character_id,
                 itemIds: u.itemNames,
+                star: u.tier,
               };
             }),
           });
@@ -253,7 +269,7 @@ export class MatchService {
             units: p.units.map((u) => {
               return {
                 id: u.character_id,
-                items: u.itemNames,
+                itemIds: u.itemNames,
                 star: u.tier,
               };
             }),
@@ -274,5 +290,51 @@ export class MatchService {
     }
 
     return { lastMatchTs, top1, placementSum };
+  }
+
+  async parseMatchDetailParticipant(
+    participant: MatchParticipantInMatch,
+    gameVersion: string,
+    season: number,
+  ): Promise<Pick<MatchListItemDTO, 'traits' | 'units'>> {
+    const traitList =
+      await this.traitService.getTraitsByGameVersion(gameVersion);
+    const championList = await this.champService.getChampsBySeason(season);
+    const itemList = await this.itemService.getItemsByGameVersion(gameVersion);
+
+    return {
+      traits: participant.traits
+        .map((t) => {
+          const trait = traitList.find(
+            (cachedTrait) => cachedTrait.riotId === t.id,
+          );
+          if (!trait) return null;
+          return {
+            trait: convertToTraitDTO(trait),
+            cntUnit: t.cntUnit,
+            activeLevel: t.activeLevel,
+            colorNum: t.colorNum,
+          };
+        })
+        .filter((t) => t !== null),
+      units: participant.units
+        .map((u) => {
+          const champion = championList.find(
+            (cachedChamp) => cachedChamp._id === u.id,
+          );
+          if (!champion) return null;
+
+          const items = itemList.filter((item) =>
+            u.itemIds.includes(item.riotId ?? ''),
+          );
+
+          return {
+            champion: convertToChampDetail(champion),
+            star: u.star,
+            items: items.map((item) => convertToItemDTO(item)),
+          };
+        })
+        .filter((u) => u !== null),
+    };
   }
 }

@@ -15,8 +15,8 @@ export type MatchParticipantDocument = HydratedDocument<MatchParticipant>;
 // -> 따라서 이 정보는 따로 응답데이터로 내려주지 않으므로 dto도 필요없음
 @Schema()
 export class MatchParticipant extends DefaultDocument {
-  @Prop()
-  _id: string;
+  @Prop({ type: Types.ObjectId, auto: true })
+  _id: Types.ObjectId;
 
   // 소환사 puuid
   @Prop({ type: String, index: true })
@@ -41,6 +41,7 @@ export class MatchParticipant extends DefaultDocument {
   @Prop({ type: [Object] })
   traits: {
     id: string;
+    cntUnit: number;
     activeLevel: number;
     colorNum: number;
   }[];
@@ -49,6 +50,7 @@ export class MatchParticipant extends DefaultDocument {
   units: {
     id: string;
     itemIds: string[];
+    star: number;
   }[];
 
   //   // 게임 결과

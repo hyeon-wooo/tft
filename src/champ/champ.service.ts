@@ -9,6 +9,33 @@ import { DefaultObjectService } from 'src/common/default.service';
 export class ChampService {
   constructor(@InjectModel(Champ.name) private model: Model<Champ>) {}
 
+  private cachedChampsBySeason: Record<number, Champ[]> = {};
+
+  async setCachedChampsBySeason(season: number) {
+    const champs = await this.model
+      .find({ season })
+      .select('-__v -ts -isRealChamp -active -season')
+      .populate('image')
+      .populate('skill.image')
+      .populate('traits')
+      .lean();
+    this.cachedChampsBySeason[season] = champs;
+
+    setTimeout(
+      () => {
+        delete this.cachedChampsBySeason[season];
+      },
+      1000 * 60 * 60,
+    ); // 60분 후 캐시 삭제
+  }
+
+  async getChampsBySeason(season: number) {
+    if (!this.cachedChampsBySeason[season])
+      await this.setCachedChampsBySeason(season);
+
+    return this.cachedChampsBySeason[season];
+  }
+
   async findMany(options?: {
     filter?: FilterQuery<ChampDocument>;
     select?: string;

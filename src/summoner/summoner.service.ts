@@ -11,16 +11,14 @@ import { DefaultObjectService } from 'src/common/default.service';
 import { SeasonService } from 'src/season/season.service';
 
 @Injectable()
-export class SummonerService extends DefaultObjectService<Summoner> {
+export class SummonerService {
   constructor(
-    @InjectModel(Summoner.name) model: Model<Summoner>,
+    @InjectModel(Summoner.name) private model: Model<Summoner>,
     private readonly tierHistoryService: TierHistoryService,
     private readonly riotService: RiotService,
     private readonly leagueHistoryService: LeagueHistoryService,
     private readonly seasonService: SeasonService,
-  ) {
-    super(model);
-  }
+  ) {}
 
   async getSummonerList() {
     return this.model.find().lean();
@@ -43,12 +41,18 @@ export class SummonerService extends DefaultObjectService<Summoner> {
     if (!found) return null;
 
     if (found.name !== name || found.tag !== tag) {
-      await this.updateById(found._id, { name, tag });
+      await this.model
+        .findByIdAndUpdate(found._id, { name, tag }, { new: true })
+        .lean();
       found.name = name;
       found.tag = tag;
     }
 
     return found;
+  }
+
+  async updateById(id: string, data: Partial<Summoner>) {
+    return this.model.findByIdAndUpdate(id, data, { new: true }).lean();
   }
 
   // 소환사의 특정시즌 랭겜성적

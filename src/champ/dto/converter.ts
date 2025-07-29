@@ -62,7 +62,10 @@ export const convertToChampListItem = (
 /** Champ -> ChampDetailDTO */
 export const convertToChampDetail = (
   champ: Champ,
-  lang?: 'ko',
+  options?: {
+    lang?: 'ko';
+    withRecommendItems?: boolean;
+  },
 ): ChampDetailDTO => {
   return {
     ...champ,
@@ -76,15 +79,17 @@ export const convertToChampDetail = (
         }
       : null,
     traits:
-      champ.traits?.map((t) => convertTraitToChampTraitSummary(t, lang)) ??
-      null,
-    recommendItems:
-      champ.recommendItems?.map((recomm) => ({
-        items: recomm.items?.map((i) => convertToItemDTO(i)) ?? null,
-        avgRank: recomm.avgRank,
-        top4Rate: recomm.top4Rate,
-        top1Rate: recomm.top1Rate,
-        games: recomm.games,
-      })) ?? [],
+      champ.traits?.map((t) =>
+        convertTraitToChampTraitSummary(t, options?.lang ?? 'ko'),
+      ) ?? null,
+    recommendItems: options?.withRecommendItems
+      ? (champ.recommendItems?.map((recomm) => ({
+          items: recomm.items?.map((i) => convertToItemDTO(i)) ?? null,
+          avgRank: recomm.avgRank,
+          top4Rate: recomm.top4Rate,
+          top1Rate: recomm.top1Rate,
+          games: recomm.games,
+        })) ?? [])
+      : null,
   };
 };

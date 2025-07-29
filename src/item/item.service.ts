@@ -10,6 +10,30 @@ export class ItemService extends DefaultObjectService<Item> {
     super(model);
   }
 
+  private cachedItemsByGameVersion: Record<string, Item[]> = {};
+
+  async setCachedItemsByGameVersion(gameVersion: string) {
+    const items = await this.model
+      .find({ gameVersion })
+      .select('-__v -ts -active')
+      .lean();
+    this.cachedItemsByGameVersion[gameVersion] = items;
+
+    setTimeout(
+      () => {
+        delete this.cachedItemsByGameVersion[gameVersion];
+      },
+      1000 * 60 * 60,
+    ); // 60분 후 캐시 삭제
+  }
+
+  async getItemsByGameVersion(gameVersion: string) {
+    if (!this.cachedItemsByGameVersion[gameVersion])
+      await this.setCachedItemsByGameVersion(gameVersion);
+
+    return this.cachedItemsByGameVersion[gameVersion];
+  }
+
   async getAll(options?: { gameVersion?: string; active?: boolean }) {
     const filter: FilterQuery<Item> = {};
     if (options) {

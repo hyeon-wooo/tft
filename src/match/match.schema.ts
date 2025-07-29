@@ -40,14 +40,14 @@ export class MatchParticipantUnit {
   @Prop({ type: String })
   id: string;
   // 장착한 아이템
-  @Prop({ type: [String], ref: Item.name })
-  items: (string | Item)[];
+  @Prop({ type: [String] })
+  itemIds: string[];
   // 몇성인지
   @Prop({ type: Number })
   star: number;
 }
 
-export class MatchParticipant {
+export class MatchParticipantInMatch {
   @Prop({ type: String })
   puuid: string;
 
@@ -104,8 +104,8 @@ export class Match {
   @Prop({ type: Number })
   season: number;
 
-  @Prop({ type: [MatchParticipant] })
-  participants: MatchParticipant[];
+  @Prop({ type: [MatchParticipantInMatch] })
+  participants: MatchParticipantInMatch[];
 
   // 해당 게임의 버전 (15.13.1, 14.18.1 등. major.minor까지만.)
   @Prop({ type: String, index: true })

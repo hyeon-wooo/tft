@@ -13,7 +13,7 @@ export const convertToMatchDTO = (match: Match): MatchDTO => {
       ...p,
       units: p.units.map((u) => ({
         ...u,
-        itemIds: u.items.map((i) => i as string),
+        itemIds: u.itemIds.map((i) => i as string),
       })),
     })),
   };

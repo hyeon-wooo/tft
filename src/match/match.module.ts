@@ -11,6 +11,9 @@ import {
 import { MongooseModule } from '@nestjs/mongoose';
 import { TacticianModule } from 'src/tactician/tactician.module';
 import { VersionModule } from 'src/version/version.module';
+import { ChampModule } from 'src/champ/champ.module';
+import { ItemModule } from 'src/item/item.module';
+import { TraitModule } from 'src/trait/trait.module';
 
 @Module({
   imports: [
@@ -20,6 +23,9 @@ import { VersionModule } from 'src/version/version.module';
     ]),
     TacticianModule,
     VersionModule,
+    ChampModule,
+    ItemModule,
+    TraitModule,
   ],
   controllers: [MatchController],
   providers: [MatchService, MatchParticipantService],
